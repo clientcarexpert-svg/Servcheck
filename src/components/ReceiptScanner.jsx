@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { Camera, FileText, Loader2, Scan } from "lucide-react";
@@ -52,7 +53,7 @@ EXTRACT ONLY: mechanic_name, service_date (YYYY-MM-DD), odometer (km number), co
       // notes field deliberately omitted — no free-text field that could carry PII
       if (onExtracted) onExtracted(result || {});
     } catch {
-      // error handled by caller
+      toast.error("Could not scan this receipt. Enter the details manually or try again.");
     } finally {
       setLoading(false);
     }
@@ -63,7 +64,7 @@ EXTRACT ONLY: mechanic_name, service_date (YYYY-MM-DD), odometer (km number), co
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Scan className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground">Scan Receipt — auto-fill form</span>
+          <span className="text-xs font-medium text-muted-foreground">AI receipt scan · cover personal and payment details first</span>
         </div>
         {loading && <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Scanning…</div>}
       </div>

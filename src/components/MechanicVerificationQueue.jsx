@@ -1,3 +1,4 @@
+import { canApprove, reviewItems, eligible, reviewDate } from '../../supabase/functions/_shared/access.js';
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ export default function MechanicVerificationQueue() {
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [checks, setChecks] = useState({});
   const [notes, setNotes] = useState({});
   const [filter, setFilter] = useState("pending");
   const [selectedProfile, setSelectedProfile] = useState(null);
@@ -19,7 +21,11 @@ export default function MechanicVerificationQueue() {
     setLoading(true);
     try {
       const all = await base44.entities.MechanicProfile.list("-created_date", 200);
+      setChecks({});
       setProfiles(all);
+    } catch {
+      setProfiles([]);
+      toast.error("Could not refresh the queue. Please reload before reviewing.");
     } finally {
       setLoading(false);
     }
@@ -28,15 +34,18 @@ export default function MechanicVerificationQueue() {
   useEffect(() => { load(); }, []);
 
   const handleAction = async (profileId, action) => {
+    if (action === "withdraw" && !window.confirm("Withdraw verification now? The mechanic will lose lead access and must reapply. Billing is separate.")) return;
     setActionLoading(profileId + action);
     try {
       const res = await base44.functions.invoke("approveMechanicVerification", {
         profile_id: profileId,
+        checks: checks[profileId],
+        revision: profiles.find(row => row.id === profileId)?.updated_at,
         action,
         notes: notes[profileId] || "",
       });
       if (res.data?.success) {
-        toast.success(action === "approve" ? "Mechanic approved & notified." : "Mechanic rejected & notified.");
+        toast.success(action === "approve" ? "Mechanic approved." : action === "withdraw" ? "Verification withdrawn. Review any ongoing billing." : "Changes requested.");
         await load();
         setNotes(n => ({ ...n, [profileId]: "" }));
       } else {
@@ -137,11 +146,11 @@ export default function MechanicVerificationQueue() {
                     View Details
                   </Button>
                   <Badge className={
-                    p.verification_status === "verified" ? "bg-emerald-100 text-emerald-800 border-emerald-200" :
+                    eligible(p) ? "bg-emerald-100 text-emerald-800 border-emerald-200" :
                     p.verification_status === "rejected" ? "bg-red-100 text-red-800 border-red-200" :
                     "bg-amber-100 text-amber-800 border-amber-200"
                   }>
-                    {p.verification_status}
+                    {p.verification_status === "verified" && !eligible(p) ? "Access locked" : p.verification_status}
                   </Badge>
                 </div>
               </div>
@@ -161,10 +170,7 @@ export default function MechanicVerificationQueue() {
                   <span className="font-semibold">{p.abn || "—"}</span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Email OTP: </span>
-                  <span className={p.otp_verified ? "text-emerald-600 font-bold" : "text-red-600 font-bold"}>
-                    {p.otp_verified ? "✓ Verified" : "✗ Not verified"}
-                  </span>
+                  <span className="text-muted-foreground">Email confirmation checked by the server on approval.</span>
                 </div>
               </div>
 
@@ -182,7 +188,7 @@ export default function MechanicVerificationQueue() {
                     Check on {cfg.verifyLabel}
                   </a>
                 ) : (
-                  <span className="text-xs text-muted-foreground italic">NT — no licence register required</span>
+                  <span className="text-xs text-muted-foreground italic">Check the appropriate authority before proceeding</span>
                 );
               })()}
 
@@ -202,10 +208,32 @@ export default function MechanicVerificationQueue() {
               {/* Notes + actions — pending only */}
               {p.verification_status === "pending" && (
                 <div className="space-y-2 pt-1 border-t border-border">
+                  {(!p.partner_terms_at || p.partner_terms_version !== "2026-12-19") && <p>Waiting for updated partner terms.</p>}
+                  <fieldset className="rounded-xl bg-slate-50 p-3 space-y-3">
+                    <legend className="font-semibold text-sm">Independent review · {p.state}</legend>
+                    <p className="text-xs">{getStateConfig(p.state)?.infoBox} Confirm applicable permissions directly with the authority. Hold the application if evidence is unclear.</p>
+                    <a className="text-sm underline" href="https://abr.business.gov.au/" target="_blank" rel="noopener noreferrer">ABN Lookup</a>
+                    {Object.entries(reviewItems).map(([key, label]) => (
+                      <label key={key} className="flex items-start gap-2 text-sm">
+                        <input className="mt-1" type="checkbox" checked={!!checks[p.id]?.[key]} onChange={e => {
+                          const checked = e.target.checked;
+                          setChecks(old => ({ ...old, [p.id]: { ...old[p.id], [key]: checked } }));
+                        }} />{label}
+                      </label>
+                    ))}
+                    <label className="block text-sm">Review due on (Sydney date)
+                      <input type="date" min={reviewDate()} required className="block border rounded p-2 my-1"
+                        value={checks[p.id]?.review_due_on || ""} onChange={e => {
+                          const value = e.target.value;
+                          setChecks(old => ({...old,[p.id]:{...old[p.id],review_due_on:value}}));
+                        }}/>
+                      <span className="text-xs">Access ends at the start of this date. Choose a future date no later than the earliest credential expiry or 365 days from today, whichever comes first.</span>
+                    </label>
+                  </fieldset>
                   <textarea
                     value={notes[p.id] || ""}
                     onChange={e => setNotes(n => ({ ...n, [p.id]: e.target.value }))}
-                    placeholder="Optional notes (shown to mechanic if rejected)…"
+                    placeholder="Reason for rejection, visible to applicant. Omit personal details."
                     rows={2}
                     className="w-full text-xs rounded-lg bg-secondary/50 border-0 px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-ring"
                   />
@@ -213,7 +241,7 @@ export default function MechanicVerificationQueue() {
                     <Button
                       size="sm"
                       onClick={() => handleAction(p.id, "approve")}
-                      disabled={actionLoading === p.id + "approve"}
+                      disabled={!!actionLoading || !canApprove(p, checks[p.id]) || !p.partner_terms_at || p.partner_terms_version !== "2026-12-19"}
                       className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white h-9 text-xs font-bold gap-1.5"
                     >
                       {actionLoading === p.id + "approve" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle className="h-3.5 w-3.5" />}
@@ -223,7 +251,7 @@ export default function MechanicVerificationQueue() {
                       size="sm"
                       variant="outline"
                       onClick={() => handleAction(p.id, "reject")}
-                      disabled={actionLoading === p.id + "reject"}
+                      disabled={!!actionLoading || !notes[p.id]?.trim()}
                       className="flex-1 text-destructive border-destructive/30 hover:bg-destructive/5 h-9 text-xs font-bold gap-1.5"
                     >
                       {actionLoading === p.id + "reject" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
@@ -233,6 +261,14 @@ export default function MechanicVerificationQueue() {
                 </div>
               )}
 
+              {p.verification_status === "verified" && <div className="space-y-2">
+                <p className="text-sm">Review due {p.review_due_on || "now"} · {eligible(p) ? "Current" : "Access locked"}</p>
+                <label className="text-sm block">Reason to withdraw approval, visible to applicant
+                  <textarea className="w-full border p-2 rounded" rows={2} maxLength={2000}
+                    value={notes[p.id] || ""} onChange={e => setNotes(n => ({...n,[p.id]:e.target.value}))}/>
+                </label>
+                <Button variant="outline" disabled={!!actionLoading || !notes[p.id]?.trim()} onClick={()=>handleAction(p.id,"withdraw")}>Withdraw approval</Button>
+              </div>}
               {/* Show notes if already reviewed */}
               {p.verification_notes && p.verification_status !== "pending" && (
                 <p className="text-xs text-muted-foreground italic">Notes: {p.verification_notes}</p>

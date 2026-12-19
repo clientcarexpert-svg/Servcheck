@@ -1,4 +1,4 @@
-import { X, FileText, ExternalLink, MapPin, Phone, Briefcase, AlertCircle, Loader2 } from "lucide-react";
+import { X, FileText, ExternalLink, MapPin, Phone, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getStateConfig } from "@/lib/mechanicLicenceConfig";
@@ -145,10 +145,8 @@ export default function MechanicDetailModal({ profile, onClose }) {
                 <p className="font-semibold mt-0.5">{p.mvri_licence_type || "—"}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">Email OTP:</span>
-                <p className={`font-semibold mt-0.5 ${p.otp_verified ? "text-emerald-600" : "text-red-600"}`}>
-                  {p.otp_verified ? "✓ Verified" : "✗ Not verified"}
-                </p>
+                <span className="text-muted-foreground">Next review</span>
+                <p className="font-semibold mt-0.5">{p.review_due_on || "No current review date"}</p>
               </div>
             </div>
           </div>
@@ -160,7 +158,7 @@ export default function MechanicDetailModal({ profile, onClose }) {
               <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
             ) : (
               <div className="space-y-2">
-                {p.mechanic_type === "workshop" && (
+                {["workshop", "mobile_mechanic"].includes(p.mechanic_type) && (
                   <div>
                     <p className="text-sm font-semibold text-muted-foreground mb-2">Proof of Business Address:</p>
                     {p.utility_bill_url ? (

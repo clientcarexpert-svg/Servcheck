@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, History, Users, MapPin, Wrench, Car, ChevronRight, Shield, Gift, BarChart2, ArrowRight, Tag, Loader2, CheckCircle2, Stethoscope } from "lucide-react";
+import { BookOpen, History, Users, MapPin, Wrench, Car, ChevronRight, Shield, BarChart2, Tag, Loader2, Stethoscope } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { useReferralAutoClaim } from "@/hooks/useReferralAutoClaim";
-import SavingsCounter from "../components/SavingsCounter";
-import SavingsTotalDisplay from "../components/SavingsTotalDisplay";
 import CarHealthScore from "../components/CarHealthScore";
 
 const QUICK_ACTIONS = [
@@ -35,7 +33,7 @@ const TOOLS = [
   {
     icon: BookOpen,
     title: "Digital Logbook",
-    desc: "Build a verified service record and track your car's equity.",
+    desc: "Build your service record and track your car's equity.",
     to: "/logbook",
     accent: "bg-violet-600",
   },
@@ -49,7 +47,7 @@ const TOOLS = [
   {
     icon: Stethoscope,
     title: "Symptom Checker",
-    desc: "Describe your car's symptoms — get ranked causes, urgency & repair costs.",
+    desc: "Describe the issue and prepare a free note for your mechanic.",
     to: "/symptom-checker",
     accent: "bg-rose-600",
   },
@@ -143,11 +141,9 @@ export default function LoggedInHome() {
 
       <div className="max-w-lg mx-auto px-5 py-8 space-y-8">
 
-        <SavingsTotalDisplay />
 
         <CarHealthScore userId={user?.id} />
 
-        <SavingsCounter />
 
         {/* ── QUICK ACCESS — horizontal pill row ── */}
         <motion.section

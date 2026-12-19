@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, Star, Zap, AlertTriangle, X, RefreshCw, Calendar } from "lucide-react";
+import { CheckCircle, Star, Zap, AlertTriangle, X, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
@@ -17,7 +17,7 @@ const PLANS = [
     icon: <Zap className="h-5 w-5 text-blue-600" />,
     perks: [
       "Unlimited lead unlocks per month",
-      "See all leads (after the 3-min Featured exclusive window)",
+      "Access eligible available jobs after any early-access window",
       "No per-lead charges — flat monthly fee",
       "Cancel anytime — instantly, no hoops",
     ],
@@ -35,8 +35,8 @@ const PLANS = [
     highlight: true,
     perks: [
       "Everything in Starter",
-      "3-minute exclusive first-look on every new lead",
-      "Other mechanics can't see the lead until window closes",
+      "Three minutes of early access on eligible leads",
+      "Quick jobs can be shared immediately",
       '"Featured" badge on your directory listing',
       "Appear higher in mechanic search results",
       "Cancel anytime — instantly, no hoops",
@@ -158,7 +158,7 @@ function CancelModal({ plan, endDate, onConfirm, onClose }) {
           >
             {confirmed && <CheckCircle className="h-3.5 w-3.5 text-white" />}
           </div>
-          <p className="text-xs text-foreground">Yes, I want to cancel — I understand I keep access until the end of my current billing period.</p>
+          <p className="text-xs text-foreground">Yes, I want to cancel — I understand the paid period ends on my next billing date. Access still requires current verification.</p>
         </label>
 
         <div className="flex gap-3">
@@ -252,10 +252,7 @@ export default function MechanicBillingTab({ profile, onUpgrade, onCancelSuccess
   };
 
   // Free leads calculation
-  const resetDate = localProfile?.free_leads_reset_date ? new Date(localProfile.free_leads_reset_date) : null;
-  const n = new Date();
-  const isNewMonth = !resetDate || resetDate.getMonth() !== n.getMonth() || resetDate.getFullYear() !== n.getFullYear();
-  const used = isNewMonth ? 0 : (localProfile?.free_leads_used || 0);
+  const used = localProfile?.free_leads_used || 0;
   const freeLeft = Math.max(0, 10 - used);
 
   return (
@@ -341,14 +338,14 @@ export default function MechanicBillingTab({ profile, onUpgrade, onCancelSuccess
       {/* Free leads tracker — only shown on free tier */}
       {tier === "free" && (
         <div className="rounded-xl border border-border bg-card p-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Free Lead Unlocks This Month</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Free lead unlocks remaining · lifetime</p>
           <div className="flex items-center gap-3">
             <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
               <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${(freeLeft / 10) * 100}%` }} />
             </div>
             <span className="text-sm font-bold text-foreground tabular-nums">{freeLeft} / 10</span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1.5">One-time signup bonus. Once used, unlock leads with credits or upgrade to a paid plan.</p>
+          <p className="text-xs text-muted-foreground mt-1.5">One-time signup bonus. After that, a subscription is required to unlock more.</p>
         </div>
       )}
 
@@ -365,7 +362,7 @@ export default function MechanicBillingTab({ profile, onUpgrade, onCancelSuccess
             >
               {plan.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="bg-amber-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide">Most Popular</span>
+                  <span className="bg-amber-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide">Early access</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
@@ -409,13 +406,13 @@ export default function MechanicBillingTab({ profile, onUpgrade, onCancelSuccess
       {tier === "free" && (
         <div className="rounded-xl border border-border bg-secondary/30 p-4 text-xs text-muted-foreground">
           <p className="font-semibold text-foreground mb-1">You're on the Free plan</p>
-          <p>Use your {freeLeft} remaining free unlocks, then unlock leads with credits (2 per lead) or upgrade to a plan for unlimited unlocks.</p>
+          <p>Use your {freeLeft} remaining free unlocks, then a subscription is required to unlock more.</p>
         </div>
       )}
 
       {/* Legal footer */}
       <p className="text-[10px] text-muted-foreground text-center pb-2">
-        Subscriptions are billed monthly and renew automatically. Cancel at any time from this page with immediate effect. By subscribing you agree to ServCheck's Terms of Service.
+        Subscriptions are billed monthly and renew automatically. Cancel renewal at any time. Cancellation takes effect at the end of the current billing period. By subscribing you agree to ServCheck's Terms of Service.
       </p>
     </div>
   );

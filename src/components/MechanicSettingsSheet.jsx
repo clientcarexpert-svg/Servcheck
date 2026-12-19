@@ -1,3 +1,4 @@
+import { eligible } from "../../supabase/functions/_shared/access.js";
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ const PLANS = [
     icon: <Zap className="h-4 w-4 text-blue-600" />,
     perks: [
       "Unlimited lead unlocks per month",
-      "See all leads after the 3-min exclusive window",
+      "Access eligible available jobs after any early-access window",
       "No per-lead charges — flat monthly fee",
       "Cancel anytime",
     ],
@@ -42,7 +43,7 @@ const PLANS = [
     icon: <Star className="h-4 w-4 fill-amber-400 text-amber-400" />,
     perks: [
       "Everything in Starter",
-      "3-min exclusive first-look on every new lead",
+      "Three minutes of early access on eligible leads",
       '"Featured" badge on your listing',
       "Higher placement in search results",
       "Cancel anytime",
@@ -102,7 +103,7 @@ function ConsentModal({ plan, onConfirm, onClose }) {
             {authorised && <CheckCircle className="h-3.5 w-3.5 text-white" />}
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">
-            I authorise ServCheck to charge <strong>{plan.price} AUD/month</strong> until I cancel. I can cancel anytime from my portal.
+            I authorise ServCheck to charge <strong>{plan.price} AUD/month</strong> until I cancel. I can cancel renewal in my portal. Verification is required for leads. Loss of verification does not automatically stop billing.
           </p>
         </label>
         <Button
@@ -148,7 +149,7 @@ function CancelModal({ plan, endDate, onConfirm, onClose }) {
           >
             {confirmed && <CheckCircle className="h-3.5 w-3.5 text-white" />}
           </div>
-          <p className="text-xs text-slate-700">Yes, I want to cancel — I understand I keep access until the end of my current billing period.</p>
+          <p className="text-xs text-slate-700">Yes, I want to cancel — I understand the paid period ends on my next billing date. Access still requires current verification.</p>
         </label>
         <div className="flex gap-3">
           <Button variant="outline" onClick={onClose} className="flex-1 h-10 text-sm">Keep Plan</Button>
@@ -221,8 +222,12 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
 
   useEffect(() => {
     if (!open || !user) return;
+    let current = true;
+    setProfile(null);
+    setRenewalDate(null);
     base44.entities.MechanicProfile.filter({ user_email: user.email }, '-created_date', 1)
-      .then(r => { if (r.length > 0) setProfile(r[0]); });
+      .then(r => { if (current && r.length > 0) setProfile(r[0]); }).catch(() => { if (current) toast.error("Billing details unavailable."); });
+    return () => { current = false; };
   }, [open, user]);
 
   useEffect(() => {
@@ -236,13 +241,11 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
   const isSubscribed = tier === "starter" || tier === "featured";
   const currentPlan = PLANS.find(p => p.key === tier);
 
-  const resetDate = profile?.free_leads_reset_date ? new Date(profile.free_leads_reset_date) : null;
-  const n = new Date();
-  const isNewMonth = !resetDate || resetDate.getMonth() !== n.getMonth() || resetDate.getFullYear() !== n.getFullYear();
-  const used = isNewMonth ? 0 : (profile?.free_leads_used || 0);
+  const used = profile?.free_leads_used || 0;
   const freeLeft = Math.max(0, 10 - used);
 
   const handleUpgrade = async (plan) => {
+    if (!eligible(profile)) { setConsentPlan(null); toast.error("Verify your credentials before subscribing."); return; }
     if (window.self !== window.top) {
       toast.error("Checkout only works from the published app, not the preview.");
       setConsentPlan(null);
@@ -356,14 +359,14 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
                 ) : (
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <p className="text-xs font-semibold text-slate-700">You're on the Free Plan</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">10 free lead unlocks/month. Upgrade for unlimited access.</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">10 free unlocks in total after approval. No monthly reset. A paid plan is optional.</p>
                   </div>
                 )}
 
                 {/* Free leads tracker — free tier only */}
                 {!isSubscribed && profile && (
                   <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Free Lead Unlocks This Month</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Free lead unlocks remaining · lifetime</p>
                     <div className="flex items-center gap-3">
                       <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
                         <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${(freeLeft / 10) * 100}%` }} />
@@ -385,7 +388,7 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
                           <div className="flex items-center gap-2">
                             {plan.icon}
                             <p className="font-heading font-bold text-sm">{plan.name}</p>
-                            {plan.highlight && <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold">Popular</span>}
+                            {plan.highlight && <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold">Early access</span>}
                           </div>
                           <p className="font-heading font-bold text-base">{plan.price}<span className="text-xs font-normal text-muted-foreground">/mo</span></p>
                         </div>
@@ -401,8 +404,8 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
                         ) : isDowngrade ? (
                           <div className="w-full h-9 rounded-lg bg-white/60 flex items-center justify-center text-xs font-semibold text-muted-foreground">Included in Featured</div>
                         ) : (
-                          <Button onClick={() => setConsentPlan(plan)} className={`w-full h-9 text-xs font-bold ${plan.buttonClass}`}>
-                            Get {plan.name} — {plan.price}/mo
+                          <Button disabled={!eligible(profile) || isSubscribed} onClick={() => setConsentPlan(plan)} className={`w-full h-9 text-xs font-bold ${plan.buttonClass}`}>
+                            {!eligible(profile) ? "Verification required" : isSubscribed ? "Wait for current plan to end" : "Get " + plan.name + " — " + plan.price + "/mo"}
                           </Button>
                         )}
                       </div>
@@ -411,7 +414,7 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
                 </div>
 
                 <p className="text-[10px] text-muted-foreground text-center">
-                  Subscriptions renew monthly. Cancel anytime with immediate effect. Payments via Stripe.
+                  Subscriptions renew monthly. Cancel renewal anytime. Your paid period ends on the billing date shown in Stripe. Lead access requires current verification. Lead volume and bookings are not guaranteed.
                 </p>
               </div>
             </Section>
@@ -425,7 +428,8 @@ export default function MechanicSettingsSheet({ open, onClose, defaultSection = 
                 </div>
                 <AvailabilityBookingTab profile={profile} onUpdate={() => {
                   base44.entities.MechanicProfile.filter({ user_email: user.email }, '-created_date', 1)
-                    .then(r => { if (r.length > 0) setProfile(r[0]); });
+                    .then(r => { if (current && r.length > 0) setProfile(r[0]); }).catch(() => { if (current) toast.error("Billing details unavailable."); });
+    return () => { current = false; };
                 }} />
               </div>
             )}

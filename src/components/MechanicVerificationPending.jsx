@@ -1,4 +1,4 @@
-import { Shield, Clock, XCircle } from "lucide-react";
+import { Clock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
 

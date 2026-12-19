@@ -6,9 +6,10 @@ import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { TERMS_VERSION, PRIVACY_POLICY_VERSION } from "@/lib/legalVersions";
 
-const DISMISS_KEY = `legal_accepted_${TERMS_VERSION}_${PRIVACY_POLICY_VERSION}`;
+const VERSION_KEY = `legal_accepted_${TERMS_VERSION}_${PRIVACY_POLICY_VERSION}`;
 
 export default function LegalUpdateBanner({ user }) {
+  const DISMISS_KEY = VERSION_KEY + ":" + user?.id;
   const [show, setShow] = useState(false);
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);

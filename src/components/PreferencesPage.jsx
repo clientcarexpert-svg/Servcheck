@@ -1,7 +1,6 @@
+import { base44 } from "@/api/base44Client";
 import { useState } from "react";
 import { ChevronLeft, SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import LeadPreferencesSection from "./LeadPreferencesSection";
 
 const PAGES = [
   { id: "lead-filters", label: "Lead Filters & Job Types", icon: "⚡" },
@@ -67,7 +66,7 @@ export default function PreferencesPage({ profile, onUpdate, onBack }) {
                       onClick={async () => {
                         const current = profile.pref_job_types || [];
                         const updated = selected ? current.filter(x => x !== key) : [...current, key];
-                        await window.base44.entities.MechanicProfile.update(profile.id, { pref_job_types: updated });
+                        await base44.functions.invoke("updateMyMechanicProfile", {profile_id: profile.id, updates: { pref_job_types: updated }});
                         onUpdate();
                       }}
                       className={`w-full text-left rounded-xl border-2 px-3 py-2.5 transition-all ${selected ? "border-primary bg-primary/5" : "border-border bg-secondary/40 hover:border-primary/40"}`}
@@ -97,7 +96,7 @@ export default function PreferencesPage({ profile, onUpdate, onBack }) {
                       onClick={async () => {
                         const current = profile.pref_fuel_types || [];
                         const updated = selected ? current.filter(x => x !== fuel) : [...current, fuel];
-                        await window.base44.entities.MechanicProfile.update(profile.id, { pref_fuel_types: updated });
+                        await base44.functions.invoke("updateMyMechanicProfile", {profile_id: profile.id, updates: { pref_fuel_types: updated }});
                         onUpdate();
                       }}
                       className={`text-xs px-3 py-2 rounded-full border-2 font-semibold transition-all ${selected ? "border-primary bg-primary text-white" : "border-border bg-secondary/40 text-muted-foreground hover:border-primary/40"}`}
@@ -124,7 +123,7 @@ export default function PreferencesPage({ profile, onUpdate, onBack }) {
                   onChange={e => {}}
                   onBlur={async (e) => {
                     const val = e.target.value ? Number(e.target.value) : null;
-                    await window.base44.entities.MechanicProfile.update(profile.id, { pref_max_odometer: val });
+                    await base44.functions.invoke("updateMyMechanicProfile", {profile_id: profile.id, updates: { pref_max_odometer: val }});
                     onUpdate();
                   }}
                   className="flex-1 h-10 rounded-lg bg-secondary/50 border border-border px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
@@ -132,7 +131,7 @@ export default function PreferencesPage({ profile, onUpdate, onBack }) {
                 {profile?.pref_max_odometer > 0 && (
                   <button
                     onClick={async () => {
-                      await window.base44.entities.MechanicProfile.update(profile.id, { pref_max_odometer: null });
+                      await base44.functions.invoke("updateMyMechanicProfile", {profile_id: profile.id, updates: { pref_max_odometer: null }});
                       onUpdate();
                     }}
                     className="text-xs text-muted-foreground hover:text-destructive px-2 font-semibold"

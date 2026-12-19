@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { X, Loader2, ArrowRight, ShieldCheck, Lock, Receipt, Star, Zap, History, Sparkles, CheckCircle } from "lucide-react";
-import { CREDIT_PACKS, CREDITS_PER_CHECK, getCredits, syncCreditsFromDB } from "@/lib/credits";
+import { X, Loader2, ArrowRight, ShieldCheck, Lock, Receipt, Star, Zap, History, Sparkles } from "lucide-react";
+import { CREDIT_PACKS, getCredits, syncCreditsFromDB } from "@/lib/credits";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,7 +16,7 @@ const PREMIUM_FEATURES = [
   "Unlimited logbook, reminders & receipt uploads",
 ];
 
-export default function SubscriptionModal({ onClose, onSuccess, defaultTab }) {
+export default function SubscriptionModal({ onClose, onSuccess = undefined, defaultTab = undefined }) {
   const { user: authUser } = useAuth();
   const initialPremium = !!authUser?.is_premium && (!authUser?.premium_expires_at || new Date(authUser.premium_expires_at) > new Date());
   const [selected, setSelected] = useState("value");
@@ -303,7 +303,7 @@ export default function SubscriptionModal({ onClose, onSuccess, defaultTab }) {
                   >
                     {pack.popular && (
                       <span className="absolute -top-px right-4 text-xs bg-slate-900 text-white px-3 py-0.5 rounded-b-lg font-semibold tracking-wide">
-                        Most Popular
+                        Lower cost per check
                       </span>
                     )}
                     {pack.badge && !pack.popular && (
@@ -445,7 +445,7 @@ export default function SubscriptionModal({ onClose, onSuccess, defaultTab }) {
                 </div>
                 <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 flex items-start gap-2">
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-emerald-800">AI extracts data only — original image is permanently discarded. No name or payment details stored.</p>
+                  <p className="text-[11px] text-emerald-800">Cover personal and payment details before uploading. AI reads the receipt. We attempt to remove the uploaded file after processing and retain service and reward records.</p>
                 </div>
                 <Button
                   onClick={() => { onClose(); setShowUploadEarn(true); }}

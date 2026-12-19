@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import SEOHead from "../components/SEOHead";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Phone, Search, Star, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
@@ -31,10 +30,6 @@ export default function LocalAlternatives() {
     setLoading(false);
   };
 
-  const trackView = async (workshop) => {
-    await base44.functions.invoke('trackWorkshopView', { workshop_id: workshop.id });
-  };
-
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <SEOHead
@@ -62,9 +57,9 @@ export default function LocalAlternatives() {
             transition={{ delay: i * 0.05 }}
           >
             {w.subscription_tier === "pro" ? (
-              <ProCard workshop={w} onView={trackView} />
+              <ProCard workshop={w} />
             ) : (
-              <FreeCard workshop={w} onView={trackView} />
+              <FreeCard workshop={w} />
             )}
           </motion.div>
         ))}
@@ -81,12 +76,12 @@ export default function LocalAlternatives() {
   );
 }
 
-function ProCard({ workshop, onView }) {
+function ProCard({ workshop }) {
   const [clicked, setClicked] = useState(false);
 
   const handleCall = () => {
     if (!clicked) {
-      onView(workshop);
+
       setClicked(true);
     }
   };
@@ -97,7 +92,7 @@ function ProCard({ workshop, onView }) {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Star className="h-4 w-4 text-amber-500 fill-amber-400" />
-             <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">Premium</span>
+             <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">Paid placement</span>
             </div>
           <h3 className="font-heading font-bold text-lg">{workshop.business_name}</h3>
         </div>
@@ -127,12 +122,12 @@ function ProCard({ workshop, onView }) {
   );
 }
 
-function FreeCard({ workshop, onView }) {
+function FreeCard({ workshop }) {
   const [revealed, setRevealed] = useState(false);
 
   const handleReveal = () => {
     if (!revealed) {
-      onView(workshop);
+
       setRevealed(true);
     }
   };

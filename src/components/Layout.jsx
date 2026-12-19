@@ -7,7 +7,7 @@ import { syncCreditsFromDB } from "@/lib/credits";
 import AppOnboardingFlow from "./AppOnboardingFlow";
 import LegalUpdateBanner from "./LegalUpdateBanner";
 import { Outlet, Link, useLocation, useNavigate, Navigate } from "react-router-dom";
-import { History, Users, Car, Home, Settings, UserCircle, BookOpen, Wrench, ShieldCheck, Store, MessageSquare, NotebookText, Gift, HelpCircle, MoreHorizontal, X, Menu, Zap, Share2, Mail, Info } from "lucide-react";
+import { History, Users, Car, Home, Settings, UserCircle, BookOpen, Wrench, ShieldCheck, MessageSquare, NotebookText, HelpCircle, MoreHorizontal, X, Menu, Share2, Mail, Info } from "lucide-react";
 import { toast } from "sonner";
 import SettingsSheet from "./SettingsSheet";
 import MechanicSettingsSheet from "./MechanicSettingsSheet";

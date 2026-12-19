@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { X, Send, Loader2, ChevronRight, ChevronLeft, Car, Wrench, MessageSquare } from "lucide-react";
+import { X, Send, Loader2, ChevronRight, ChevronLeft, Car, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -27,7 +27,8 @@ export default function QuoteRequestModal({ preselectedMechanic, onClose }) {
   const step2Valid = message.trim().length >= 10;
 
   const handleSend = async () => {
-    if (!step2Valid) return;
+    if (!step2Valid || sending) return;
+    if (!window.confirm("Send your vehicle details, job, email and message to " + preselectedMechanic.business_name + "? Remove any private information from your message first.")) return;
     setSending(true);
     try {
       const user = await base44.auth.me();
@@ -40,6 +41,7 @@ export default function QuoteRequestModal({ preselectedMechanic, onClose }) {
       const m = preselectedMechanic;
 
       await base44.functions.invoke("sendQuoteRequest", {
+        consent: true,
         mechanic_profile_id: m.id,
         mechanic_business_name: m.business_name,
         car_make: carMake,

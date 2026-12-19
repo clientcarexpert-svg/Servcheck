@@ -27,39 +27,6 @@ export default function AppOnboardingFlow({ onComplete }) {
     base44.auth.me().then(u => setUserEmail(u?.email || "")).catch(() => {});
   }, []);
 
-  const sendOtp = async (isResend = false) => {
-    setLoading(true);
-    try {
-      const res = await base44.functions.invoke('sendSignupOtp', {});
-      if (res.data?.already_verified) {
-        setStep(3);
-        return;
-      }
-      setStep(2);
-      toast.success(isResend ? 'New code sent.' : 'Verification code sent to your email.');
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Could not send verification code.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async () => {
-    setLoading(true);
-    try {
-      const res = await base44.functions.invoke('verifySignupOtp', { otp });
-      if (res.data?.success) {
-        if (res.data.credit_granted) toast.success('Email verified — your free credit has been added!');
-        else toast.success('Email verified.');
-        setStep(3);
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Verification failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleNextStep = () => {
     if (step === 1) {
       if (!acceptedTerms) {
@@ -97,7 +64,7 @@ export default function AppOnboardingFlow({ onComplete }) {
         install_source: installSource,
         marketing_emails: acceptedMarketing,
       });
-      localStorage.setItem(`legal_accepted_${TERMS_VERSION}_${PRIVACY_POLICY_VERSION}`, '1');
+      localStorage.setItem(`legal_accepted_${TERMS_VERSION}_${PRIVACY_POLICY_VERSION}:${(await base44.auth.me()).id}`, '1');
       await base44.auth.updateMe({
         terms_accepted: true,
         suburb: profileForm.suburb,
@@ -135,7 +102,7 @@ export default function AppOnboardingFlow({ onComplete }) {
       } catch (e) {
         console.warn('Could not record acceptance:', e);
       }
-      localStorage.setItem(`legal_accepted_${TERMS_VERSION}_${PRIVACY_POLICY_VERSION}`, '1');
+      localStorage.setItem(`legal_accepted_${TERMS_VERSION}_${PRIVACY_POLICY_VERSION}:${(await base44.auth.me()).id}`, '1');
       await base44.auth.updateMe({ 
         terms_accepted: true, 
         marketing_emails_accepted: acceptedMarketing,
@@ -161,7 +128,7 @@ export default function AppOnboardingFlow({ onComplete }) {
         {/* Header */}
         <div className="bg-gradient-to-r from-primary to-accent p-6 text-white">
           <h1 className="font-heading font-bold text-2xl mb-1">Welcome to ServCheck</h1>
-          <p className="text-sm text-white/80">Australia's #1 mechanic quote checker</p>
+          <p className="text-sm text-white/80">Australian mechanic quote estimates</p>
         </div>
 
         {/* Content */}
@@ -219,32 +186,6 @@ export default function AppOnboardingFlow({ onComplete }) {
           )}
 
 
-
-          {/* Step 2: Email OTP verification */}
-          {step === 2 && (
-            <div className="space-y-4">
-              <p className="text-sm font-semibold text-foreground">Verify your email</p>
-              <p className="text-xs text-slate-500">
-                We sent a 6-digit code to <span className="font-semibold text-slate-700">{userEmail}</span>.
-                Enter it below to confirm your account and claim your free credit.
-              </p>
-              <Input
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                inputMode="numeric"
-                placeholder="123456"
-                className="h-12 text-center text-xl tracking-[0.4em] font-bold"
-              />
-              <button
-                type="button"
-                onClick={() => sendOtp(true)}
-                disabled={loading}
-                className="text-xs text-accent underline font-medium"
-              >
-                Didn't get it? Resend code
-              </button>
-            </div>
-          )}
 
           {/* Step 3: Consumer Location + Phone */}
           {step === 3 && (
@@ -307,16 +248,6 @@ export default function AppOnboardingFlow({ onComplete }) {
               className="w-full h-10 bg-accent text-white font-semibold text-sm hover:bg-accent/90"
             >
               {loading ? "Please wait..." : "Continue"}
-            </Button>
-          )}
-
-          {step === 2 && (
-            <Button
-              onClick={handleVerifyOtp}
-              disabled={loading || otp.length !== 6}
-              className="w-full h-10 bg-accent text-white font-semibold text-sm hover:bg-accent/90"
-            >
-              {loading ? "Verifying..." : "Verify Email"}
             </Button>
           )}
 

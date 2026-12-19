@@ -20,9 +20,9 @@ export default function AdminSignupIPReview() {
     });
     return Object.entries(byIp)
       .map(([ip, entries]) => {
-        const sorted = [...entries].sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+        const sorted = [...entries].sort((a, b) => new Date(a.created_date).getTime() - new Date(b.created_date).getTime());
         const within24h = sorted.some(
-          (e, i) => i > 0 && new Date(e.created_date) - new Date(sorted[i - 1].created_date) <= DAY_MS
+          (e, i) => i > 0 && new Date(e.created_date).getTime() - new Date(sorted[i - 1].created_date).getTime() <= DAY_MS
         );
         return { ip, entries: sorted, within24h };
       })
