@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "@/lib/AuthContext";
 import { useState, useRef } from "react";
 import { X, Shield } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,6 +17,7 @@ function getUrlPrefill() {
 }
 
 export default function CheckQuoteModal({ onClose }) {
+  const { user } = useAuth();
   const [prefillData, setPrefillData] = useState(() => getUrlPrefill());
   const [currentStep, setCurrentStep] = useState(0);
   const modalRef = useRef(null);
@@ -86,6 +89,12 @@ export default function CheckQuoteModal({ onClose }) {
         {/* ── Scrollable form ── */}
         <div className="flex-1 overflow-y-auto">
           <div className="px-5 py-6 pb-28 max-w-xl mx-auto w-full">
+            {!user && currentStep === 0 && (
+              <div className="mb-5">
+                <h1 className="text-xl font-black text-[#0b1120]">Australian mechanic quote checker</h1>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Enter your vehicle, work and GST-inclusive price. Sign in to compare with an AI estimate for five credits. <Link className="underline text-[#1a237e]" to="/how-it-works">How estimates work</Link></p>
+              </div>
+            )}
             <QuoteForm
               prefillData={prefillData}
               onSetPrefill={setPrefillData}

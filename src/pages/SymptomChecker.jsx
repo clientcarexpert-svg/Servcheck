@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { reportFor } from "../../supabase/functions/_shared/symptomTopics.js";
 import { useRef } from "react";
@@ -107,6 +107,9 @@ export default function SymptomChecker() {
         )}
       </div>
 
+      {!diagnosis && !user && <div className="max-w-lg mx-auto px-5 pb-6 text-sm">
+        <Link className="font-semibold underline text-[#1a237e]" to="/guides/describe-car-symptoms">How to describe car symptoms to a mechanic</Link>
+      </div>}
       {/* Disclaimer */}
       <div className="max-w-lg mx-auto px-5 pb-10">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">

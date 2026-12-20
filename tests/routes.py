@@ -29,14 +29,15 @@ with sync_playwright() as pw:
    if u.hostname=='localhost':
     f=(root/u.path.lstrip('/')).resolve()
     if not f.is_relative_to(root):return r.abort()
-    return r.fulfill(path=f if f.is_file() else root/'index.html')
+    if not f.is_file(): f=Path(str(f)+'.html') if u.path!='/' else root/'index.html'
+    return r.fulfill(path=f if f.is_file() else root/'404.html')
    if u.hostname!='mock.supabase.co':return r.abort()
    data=[]
    if u.path.startswith('/auth/'):data=user
    elif '/functions/' in u.path:
     cmd=(r.request.post_data_json or {}).get('fn')
     calls.append(cmd)
-    data={'credits':5,'mechanics':[],'leads':[],'success':True,'requests':[],'offers':[]}
+    data={'credits':5,'mechanics':[],'leads':[],'success':True,'requests':[],'offers':[],'posts':[]}
    elif u.path.endswith('/profiles'):data=profile if 'object' in r.request.headers.get('accept','') else [profile]
    elif u.path.endswith('/mechanic_profiles'):data=[mechanic] if role in ['mechanic','pending','admin'] else []
    elif u.path.endswith('/quote_checks'):data=[quote]
@@ -53,11 +54,14 @@ with sync_playwright() as pw:
    if not body.strip(): errors.append('empty')
    if role=='pending' and ('getMechanicLeads' in calls or 'getOpenDiagnosticRequests' in calls):errors.append('pending account requested jobs')
    if path=='/admin' and (dest==path)!=(role=='admin'):errors.append('admin routing')
-   if role=='user' and path=='/results' and 'Above range' not in body:errors.append('missing verdict')
+   if role=='user' and path=='/results' and 'Above Typical Range' not in body:errors.append('missing verdict')
    if role=='guest' and path=='/':
     page.screenshot(path='/tmp/guest.png')
-    page.locator('#demo-price').press('Home')
-    if 'Well below range' not in page.locator('body').inner_text():errors.append('range control')
+    if page.locator('#demo-price').count():
+     page.locator('#demo-price').press('Home')
+     if 'Well below range' not in page.locator('body').inner_text():errors.append('range control')
+    else:
+     assert page.locator('a[href="/guides/compare-mechanic-quotes"]').count()
    if role=='user' and path=='/results':page.screenshot(path='/tmp/results.png')
    if page.evaluate('document.documentElement.scrollWidth>innerWidth+2'):errors.append('overflow')
    if errors:failures.append((role,path,dest,list(errors),body[:35]))

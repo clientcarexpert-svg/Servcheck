@@ -130,7 +130,7 @@ export default function MechanicSignup() {
     }
   }, [user]);
 
-  if (checking) {
+  if (checking && user) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="w-8 h-8 border-4 border-slate-200 border-t-[#f97316] rounded-full animate-spin" />
@@ -147,7 +147,7 @@ export default function MechanicSignup() {
             <Wrench className="h-8 w-8 text-white" />
           </div>
           <h1 className="font-heading font-bold text-2xl text-[#1a237e] mb-2">List Your Business</h1>
-          <p className="text-sm text-slate-500 mb-8 leading-relaxed">Create a free account to list your mobile mechanic or workshop on ServCheck and start receiving leads.</p>
+          <p className="text-sm text-slate-500 mb-8 leading-relaxed">Apply as an Australian workshop or mobile mechanic. Have your ABN, service area and relevant credentials ready. Job access depends on verification and available requests. <a className="underline" href="/partner-terms">Read the partner terms</a>.</p>
 
           <button
             onClick={() => base44.auth.redirectToLogin(window.location.href)}

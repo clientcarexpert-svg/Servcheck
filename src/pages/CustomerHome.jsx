@@ -1,13 +1,10 @@
 import { motion } from "framer-motion";
 import { Camera, Search, ChevronRight, MapPin, BookOpen, History, Users, Shield, Wrench, Car, BarChart2, Stethoscope } from "lucide-react";
 import BullshitMeter from "../components/BullshitMeter";
-import SEOHead, { WEBSITE_SCHEMA, SOFTWARE_APP_SCHEMA, QUOTE_FAQ_SCHEMA } from "../components/SEOHead";
 import SEOFooter from "../components/SEOFooter";
 import SavingsCounter from "../components/SavingsCounter";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
-
-const HOME_SCHEMA = [WEBSITE_SCHEMA, SOFTWARE_APP_SCHEMA, QUOTE_FAQ_SCHEMA];
 
 const QUICK_ACTIONS = [
   { label: "Logbook", icon: BookOpen, to: "/logbook", border: "border-[#f97316]" },
@@ -19,25 +16,18 @@ const QUICK_ACTIONS = [
 
 
 const TOOLS = [
-  { icon: Wrench, title: "Check a Quote", desc: "Find out instantly if your mechanic is charging fairly.", to: "/check-quote", accent: "bg-[#f97316]", border: "border-[#f97316]" },
+  { icon: Wrench, title: "Check a Quote", desc: "Compare your quoted total with an indicative range.", to: "/check-quote", accent: "bg-[#f97316]", border: "border-[#f97316]" },
   { icon: Stethoscope, title: "Symptom Checker", desc: "Describe symptoms — see possible causes and questions for your mechanic.", to: "/symptom-checker", accent: "bg-rose-600", border: "border-rose-600" },
   { icon: Car, title: "Car Buyer Check", desc: "Estimated valuation and checklist before you commit to a purchase.", to: "/buy-car", accent: "bg-blue-600", border: "border-blue-600" },
   { icon: BarChart2, title: "Community Prices", desc: "Prices shared by other Australian drivers.", to: "/community", accent: "bg-emerald-600", border: "border-emerald-600" },
 ];
 
 export default function CustomerHome() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const isGuest = !user;
 
   return (
     <div className="min-h-screen bg-[#F8F9FB]">
-      <SEOHead
-        title="ServCheck — Is Your Mechanic Quote Fair? | Australia's Car Service Checker"
-        description="Check if your mechanic's quote is within the typical range. ServCheck analyses quotes, tracks your car's service history, and connects you with trusted Australian mechanics."
-        path="/"
-        schema={HOME_SCHEMA}
-      />
 
       {/* ── HERO — Full-bleed dark navy ── */}
       <motion.section
@@ -69,16 +59,15 @@ export default function CustomerHome() {
             Is your mechanic<br />quote <span className="text-[#f97316]">fair?</span>
           </h1>
           <p className="text-lg leading-relaxed mb-2 text-slate-300 max-w-sm">
-            ServCheck compares your quote to typical Australian prices. Get your result in seconds.
+            Compare a mechanic’s quote with an AI repair cost estimate for your car, service and location in Australia.
           </p>
-          <p className="text-sm font-bold text-[#f97316] mb-6">✓ First check on us — <span className="text-emerald-400">free</span></p>
+          <p className="text-sm font-bold text-[#f97316] mb-6">Five credits per check · <Link className="text-emerald-400 underline" to="/faq#credits">First-check eligibility</Link></p>
 
-          <button
-            onClick={() => navigate("/check-quote")}
+          <Link to="/check-quote"
             className="flex items-center justify-center gap-2 bg-[#f97316] hover:bg-[#ea6c0a] text-white font-heading font-bold text-base px-8 py-4 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:shadow-xl hover:shadow-orange-500/30"
           >
             Check your quote now <ChevronRight className="h-5 w-5" />
-          </button>
+          </Link>
         </div>
       </motion.section>
 
@@ -127,9 +116,9 @@ export default function CustomerHome() {
                 <p className="font-heading font-bold text-base text-[#0B1120] mb-1">{title}</p>
                 <p className="text-sm text-slate-500 font-medium leading-snug">{desc}</p>
                 {to === "/check-quote" && (
-                  <button className="mt-4 flex items-center gap-1.5 bg-[#f97316] hover:bg-[#ea6c0a] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+                  <span className="mt-4 flex items-center gap-1.5 bg-[#f97316] hover:bg-[#ea6c0a] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
                     Check a Quote <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
+                  </span>
                 )}
               </Link>
             ))}
@@ -146,8 +135,8 @@ export default function CustomerHome() {
             <div className="absolute left-[11px] top-3 bottom-3 w-px border-l-2 border-dashed border-slate-200" />
             {[
               { n: "1", title: "Enter Your Quote", sub: "Type or scan your mechanic's invoice" },
-              { n: "2", title: "We Check the Market", sub: "Compared against real Australian pricing data" },
-              { n: "3", title: "Get Your Verdict", sub: "Fair, High, or Overpriced — instantly" },
+              { n: "2", title: "We Estimate the Work", sub: "AI estimates comparable work in Australia" },
+              { n: "3", title: "Get Your Verdict", sub: "See how your quote compares with the range" },
             ].map((step, i) => (
               <div key={i} className="relative flex items-start gap-4 mb-5 last:mb-0">
                 <div className="flex-shrink-0 h-6 w-6 rounded-full bg-[#0B1120] flex items-center justify-center text-white text-xs font-extrabold z-10">
@@ -162,7 +151,15 @@ export default function CustomerHome() {
           </div>
         </motion.section>
 
-        {/* ── BS METER PREVIEW ── */}
+        <section className="rounded-2xl bg-white p-6 shadow-sm">
+          <h2 className="font-heading font-black text-xl text-[#0b1120]">Before you approve a repair</h2>
+          <p className="text-sm text-slate-600 leading-relaxed my-3">Check that both prices include the same parts, labour and GST. A price difference alone cannot prove overcharging.</p>
+          <div className="flex flex-col items-start gap-3 text-sm font-bold text-[#1a237e] underline underline-offset-4">
+            <Link to="/guides/compare-mechanic-quotes">Compare two quotes with the free calculator</Link>
+            <Link to="/how-it-works">How ServCheck estimates repair costs</Link>
+            <Link to="/guides">All car repair guides</Link>
+          </div>
+        </section>
         <motion.section
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
         >
@@ -174,7 +171,7 @@ export default function CustomerHome() {
           <div className="space-y-3">
             {[
               { icon: Camera, title: "Scan Receipt", desc: "Upload your invoice for instant OCR analysis" },
-              { icon: Search, title: "Quote Analyser", desc: "Get a fair price range for any repair" },
+              { icon: Search, title: "Quote Analyser", desc: "Explore an indicative repair price range" },
             ].map(({ icon: Icon, title, desc }, i) => (
               <div key={i} className="flex items-center gap-4 bg-white rounded-2xl px-5 py-5 shadow-sm">
                 <div className="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
@@ -220,10 +217,10 @@ export default function CustomerHome() {
 
             <div className="space-y-2.5">
               {[
-                { icon: Wrench, title: "Quote Checker", desc: "Instantly know if your quote is a fair price" },
+                { icon: Wrench, title: "Quote Checker", desc: "Compare your quote with an AI estimate" },
                 { icon: Car, title: "Car Buyer Check", desc: "Estimated valuation and checklist before you buy any used car" },
-                { icon: BookOpen, title: "Digital Logbook", desc: "Track every service, scan receipts, build equity" },
-                { icon: MapPin, title: "Mechanic Directory", desc: "Find trusted workshops near you" },
+                { icon: BookOpen, title: "Digital Logbook", desc: "Track services and scan receipts" },
+                { icon: MapPin, title: "Mechanic Directory", desc: "Explore workshop listings in your area" },
                 { icon: Users, title: "Community Forum", desc: "Prices shared by other Australian drivers" },
               ].map(({ icon: Icon, title, desc }, i) => (
                 <div key={i} className="flex items-center gap-3.5 rounded-2xl bg-white/[0.06] border border-white/[0.08] px-4 py-3.5 backdrop-blur-sm">

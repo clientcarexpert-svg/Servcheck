@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import SEOHead, { buildLocalBusinessSchema } from "../components/SEOHead";
+import SEOHead from "../components/SEOHead";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -195,10 +195,6 @@ export default function MechanicDirectory() {
         title="Find Trusted Mechanics Near You | ServCheck Mechanic Directory"
         description="Browse community-verified mechanics across Sydney, Melbourne, Brisbane and beyond. Compare pricing and reviews from real car owners."
         path="/directory"
-        schema={[
-          ...(scResults.length > 0 ? scResults.map(buildLocalBusinessSchema) : []),
-          ...(googleResults.length > 0 ? googleResults.filter(s => s.google_rating).map(buildLocalBusinessSchema) : []),
-        ]}
       />
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">

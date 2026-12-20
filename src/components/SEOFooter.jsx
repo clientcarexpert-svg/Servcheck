@@ -4,13 +4,11 @@ import { useAuth } from "@/lib/AuthContext";
 const PUBLIC_LINKS = [
   { to: "/", label: "Home" },
   { to: "/check-quote", label: "Check Quote" },
-  { to: "/directory", label: "Mechanic Directory" },
-  { to: "/community", label: "Community" },
-  { to: "/logbook", label: "Logbook" },
-  { to: "/buy-car", label: "Buy a Car" },
-  { to: "/local-alternatives", label: "Local Alternatives" },
-  // HIDDEN: { to: "/marketplace", label: "Marketplace" },
-  { to: "/partner-signup", label: "Partner Signup" },
+  { to: "/symptom-checker", label: "Symptom Checker" },
+  { to: "/guides", label: "Repair Guides" },
+  { to: "/how-it-works", label: "How Estimates Work" },
+  { to: "/mechanic-signup", label: "For Mechanics" },
+  { to: "/partner-terms", label: "Partner Terms" },
   { to: "/faq", label: "FAQ" },
 ];
 

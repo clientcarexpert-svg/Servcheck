@@ -155,8 +155,8 @@ export default function Layout() {
             to={isMechanic ? '/mechanic-portal' : isDealer ? '/dealer-dashboard' : '/'}
             className="flex items-center gap-2"
           >
-            <img src="https://media.base44.com/images/public/69c3e608178c08315713aa79/d1f539b4e_generated_image.png" alt="ServCheck" loading="lazy" className="h-8 w-8 object-contain flex-shrink-0" />
-            <span className="font-heading font-bold text-xl tracking-tight text-[#1a237e]">Serv<span className="text-[#f97316]">Check</span></span>
+            <img src={isGuest ? "/favicon.svg" : "https://media.base44.com/images/public/69c3e608178c08315713aa79/d1f539b4e_generated_image.png"} alt="" width="32" height="32" className={isGuest ? "h-8 w-8 hidden min-[430px]:block" : "h-8 w-8 object-contain flex-shrink-0"} />
+            <span className={`font-heading font-bold text-xl tracking-tight text-[#1a237e] ${isGuest ? "max-[360px]:text-base" : ""}`}>Serv<span className="text-[#f97316]">Check</span></span>
           </Link>
         </div>
 
@@ -180,14 +180,14 @@ export default function Layout() {
               <Link
                 to="/mechanic-signup"
                 onClick={() => localStorage.setItem('signup_intent', 'mechanic')}
-                className="text-xs font-bold px-3 py-2 whitespace-nowrap bg-[#f97316] text-white hover:bg-[#ea6c0a] transition-colors"
+                className="text-xs max-[360px]:text-[10px] font-bold px-2 min-[430px]:px-3 py-2 whitespace-nowrap bg-[#f97316] text-white hover:bg-[#ea6c0a] transition-colors"
               >
                 List your business
               </Link>
               <div className="w-px h-5 bg-white/40" />
               <button
                 onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                className="text-xs font-bold px-3 py-2 whitespace-nowrap bg-[#f97316] text-white hover:bg-[#ea6c0a] transition-colors"
+                className="text-xs max-[360px]:text-[10px] font-bold px-2 min-[430px]:px-3 py-2 whitespace-nowrap bg-[#f97316] text-white hover:bg-[#ea6c0a] transition-colors"
               >
                 Login as user
               </button>
