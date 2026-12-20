@@ -14,15 +14,15 @@ const FAQS = [
       },
       {
         q: "Why does ServCheck exist?",
-        a: "Because the Australian car repair industry has a transparency problem. Quotes for the same job can vary by hundreds — sometimes thousands — of dollars between workshops in the same suburb. Most drivers have no easy way to tell if a quote is in the typical range. ServCheck was built to give drivers a clearer idea of typical prices before they agree to work.",
+        a: "A quote can cover different parts, labour or warranties. We make it easier to compare like with like and ask for the details before authorising work.",
       },
       {
         q: "How does ServCheck work?",
-        a: "It's simple. Enter your car's make, model, year, and the service or repair you've been quoted for. ServCheck compares your quote against an estimate of typical Australian prices for that job and shows where it sits: Fair, High, or Well Above Typical Range. You also get an estimated price range, a Market Variance Indicator score, and the option to request quotes directly from verified local mechanics.",
+        a: "Choose your vehicle, work and location. Enter the GST-inclusive total. ServCheck compares it with an indicative AI range. Check the inclusions with a workshop.",
       },
       {
         q: "What does ServCheck offer?",
-        a: "ServCheck is a complete car ownership toolkit: 1) Quote Check — an instant estimate of typical prices for any mechanic quote. 2) Digital Logbook — track every service, part, and reminder in one place. 3) Car Buyer Check — estimated valuation and checklist before you buy a used car, so you don't overpay. 4) Equity Meter — estimated market value for your current car. 5) Mechanic Directory — find verified workshops near you. 6) Mobile Mechanic Quotes — request quotes from mobile mechanics that come to you. 7) Community Prices — see what other Aussies are paying for the same job in your suburb.",
+        a: "You can check a quote, record service history, explore possible vehicle symptoms, estimate a used car price or ask a participating repairer for a quote where available.",
       },
       {
         q: "Who is ServCheck for?",
@@ -30,15 +30,15 @@ const FAQS = [
       },
       {
         q: "Is ServCheck free to use?",
-        a: "Yes — there's a free tier. You get free credits when you sign up, and you can earn more by uploading past service receipts (2 credits each, up to twice a month) or by referring friends. Each quote check costs 5 credits. Premium subscription ($14.99/month) unlocks Car Buyer Check, Equity Meter, and 75 credits a month for heavy users. The Digital Logbook, Mechanic Directory, and Community Prices are free for everyone.",
+        a: "A quote check costs five credits. Eligible first accounts on a device receive five credits. Additional packs cost $4.99 for two checks or $9.99 for six.",
       },
       {
         q: "Is ServCheck available across all of Australia?",
-        a: "Yes. ServCheck covers all Australian states and territories — NSW, VIC, QLD, WA, SA, TAS, ACT, and NT. Pricing data is localised to your region, postcode where possible, so results reflect your local market rates — not a national average.",
+        a: "All eight Australian states and territories are supported. Evidence for your suburb and vehicle can vary.",
       },
       {
         q: "How is ServCheck different from Google reviews or asking around?",
-        a: "Google reviews tell you if a workshop is friendly. They don't tell you if the $890 brake job they just quoted you is fair. ServCheck gives you the actual numbers — what the parts cost retail, what labour should be for that job, what other drivers paid in your area, and what franchise chains are advertising. It's the difference between a vibe check and a data check.",
+        a: "Reviews describe experiences. An AI estimate helps you compare the work and ask for an itemised breakdown.",
       },
       {
         q: "Who built ServCheck?",
@@ -55,7 +55,7 @@ const FAQS = [
     questions: [
       {
         q: "How accurate is the quote analysis?",
-        a: "Our estimates are based on typical Australian price ranges for your car make, model, and location. Results are indicative only. Individual prices can vary based on complexity, parts brand, and workshop quality.",
+        a: "Accuracy varies with the vehicle, parts and job description. We have no independently established accuracy percentage. Compare a second written quote for the same scope.",
       },
       {
         q: "What services can I check?",
@@ -67,11 +67,11 @@ const FAQS = [
       },
       {
         q: "What do the verdicts mean?",
-        a: "'Fair' means the quote is within the typical price range for your car and location. 'High' means the price is above average. 'Well Above Typical Range' means the quote is significantly above the typical range, so you may want to ask for a breakdown or get a second quote.",
+        a: "Within range includes both endpoints. We flag a quote at least 25% above the upper estimate as well above, or at least 15% below the lower estimate as well below. These are product thresholds, not legal rules.",
       },
       {
         q: "What is the Market Variance Indicator?",
-        a: "The Market Variance Indicator is a 1–10 score that rates how far a quote sits from typical Australian market rates based on the price, what's included, and known pricing patterns for that service. A score of 7 or above is a red flag and suggests you should push back or get another quote.",
+        a: "The main check compares your amount with an AI range. Any score shown with an older check is indicative only.",
       },
     ],
   },
@@ -80,11 +80,11 @@ const FAQS = [
     questions: [
       {
         q: "How do credits work?",
-        a: "Each quote check costs 1 credit. You receive free credits when you sign up. You can earn more by uploading past service receipts (2 credits each, up to twice per month) or by referring friends. You can also purchase credit bundles.",
+        a: "Each quote check costs five credits. An eligible first account on a device receives five. You can buy packs or earn bonus credits when eligible.",
       },
       {
         q: "How do I earn free credits?",
-        a: "Upload a photo of any past mechanic receipt or invoice via the Logbook page — you'll earn 2 credits per upload, up to twice per month. You can also earn credits by referring friends using your unique referral link.",
+        a: "An eligible receipt through Upload to Earn adds two credits, up to twice per month. Eligible referrals can also earn credits.",
       },
       {
         q: "Do credits expire?",
@@ -97,15 +97,15 @@ const FAQS = [
     questions: [
       {
         q: "What is the Digital Logbook?",
-        a: "The Digital Logbook lets you record every service your car has had — date, odometer, cost, parts replaced, and the mechanic's name. It helps you track maintenance history, get service reminders, and build a verified service record that can increase your car's resale value.",
+        a: "Keep service dates, amounts, odometer readings and parts in one place. Check entries against your invoices. This is a personal record.",
       },
       {
         q: "Can I upload a receipt to auto-fill the logbook?",
-        a: "Yes. On the Logbook page, tap 'Earn 2 Free Credits' and upload a photo of your receipt. Our pricing engine will automatically extract the service date, odometer, cost, mechanic name, and parts replaced — and add the entry to your logbook. Your original image is permanently discarded for privacy.",
+        a: "Yes. Use the scan option in a new logbook entry and check the extracted fields before saving. The separate Upload to Earn option can add eligible receipts to your logbook.",
       },
       {
         q: "Is my receipt data private?",
-        a: "Yes. When you upload a receipt, our system extracts only the service-related data (date, odometer, cost, parts) and immediately discards the original image. Your name, address, payment details, and any other personal information are never stored.",
+        a: "Cover names, addresses, plates and payment information first. Scans use storage and AI processing. Upload to Earn attempts to delete its source file after processing. Other uploads can remain in storage. Service and reward records may be retained. See the privacy notice.",
       },
     ],
   },
@@ -114,15 +114,15 @@ const FAQS = [
     questions: [
       {
         q: "How do I find a trusted mechanic near me?",
-        a: "Go to the Directory page and search by suburb or state. You'll see mechanics and workshops listed on ServCheck, with community-verified ratings and service specialties. You can also use the Mechanics page to request mobile mechanic quotes.",
+        a: "Search by suburb or state. Coverage varies. Directory listings and paid placement do not certify workmanship. Check the credentials for your job.",
       },
       {
         q: "What is a mobile mechanic?",
-        a: "A mobile mechanic travels to your home or workplace to diagnose or service your car. They give you a written report so you know exactly what's wrong before committing to any repairs — no workshop, no waiting room, no pressure.",
+        a: "A mobile mechanic travels to your location. Confirm the scope, call-out charge, qualifications and any report in writing before booking.",
       },
       {
         q: "Can I list my workshop on ServCheck?",
-        a: "Yes! Go to the Partner Signup page to list your workshop for free. You'll appear in the ServCheck directory and can receive leads from local car owners. A Featured listing is available for workshops that want to appear at the top of search results.",
+        a: "Use mechanic signup to apply for job access. We check credentials separately from paid placement. A directory listing by itself does not unlock jobs.",
       },
     ],
   },
@@ -131,7 +131,7 @@ const FAQS = [
     questions: [
       {
         q: "Where does ServCheck's pricing data come from?",
-        a: "ServCheck pricing data is sourced from publicly available Australian automotive service pricing across major national chains and independent workshops, supplemented by anonymous community-reported quotes from Australian drivers. All pricing is specific to your vehicle make, model, and state. ServCheck does not guarantee pricing accuracy and results should be used as a guide only.",
+        a: "AI estimates comparable Australian repair costs using your vehicle, service and area. It may use web search when available. The result is not an audited average of local invoices or an official price schedule.",
       },
     ],
   },
@@ -140,11 +140,11 @@ const FAQS = [
     questions: [
       {
         q: "Is my data safe with ServCheck?",
-        a: "Yes. ServCheck is built with privacy by design. We never sell your data. Receipt images are discarded after processing. Your personal details are never shared with mechanics without your explicit consent.",
+        a: "Uploads may contain personal details and may be processed by AI. Remove identifying details first. See our Privacy Policy for providers and contact options.",
       },
       {
         q: "Are the community prices real?",
-        a: "All community-submitted prices go through automated moderation to detect spam, off-topic content, and defamatory language. Prices submitted with a receipt photo are marked as 'Verified'. The feed shows only factual data — car, service, price — with no reviews or opinions.",
+        a: "Treat community prices as user reports. Confirm the work, date, parts and vehicle before comparing.",
       },
     ],
   },

@@ -12,7 +12,6 @@ import {
 import ReferralSection from "./ReferralSection";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
-import { useState as useStateLocal } from "react";
 import { toast } from "sonner";
 import { getCredits, CREDITS_PER_CHECK, CREDIT_PACKS } from "@/lib/credits";
 import { Link } from "react-router-dom";

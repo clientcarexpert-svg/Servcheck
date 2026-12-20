@@ -18,7 +18,6 @@ export const SYMPTOM_CATEGORIES = [
 
 // ── Adaptive question tree ───────────────────────────────────────────────────
 // Each question can have a `showIf: (answers) => boolean` to gate visibility.
-// Questions are shown one at a time in order, filtered by showIf.
 
 const SYMPTOM_QUESTIONS = {
 
@@ -39,18 +38,10 @@ const SYMPTOM_QUESTIONS = {
       showIf: a => ["Completely silent — nothing", "Just a click (one or repeated)"].includes(a.what_happens),
     },
     {
-      id: "jump_start_result",
-      label: "Did it start with a jump start?",
-      type: "radio",
-      options: ["Yes, started straight away", "Started briefly then died again", "No, still nothing", "Haven't tried"],
-      showIf: a => ["Completely silent — nothing", "Just a click (one or repeated)"].includes(a.what_happens),
-    },
-    {
       id: "battery_age",
       label: "How old is the battery?",
       type: "radio",
       options: ["Less than 1 year", "1–3 years", "3–5 years", "Over 5 years", "Not sure"],
-      showIf: a => ["Yes, started straight away", "Started briefly then died again"].includes(a.jump_start_result),
     },
     // Branch B: Cranks but won't fire → fuel / ignition
     {
@@ -62,7 +53,7 @@ const SYMPTOM_QUESTIONS = {
     },
     {
       id: "smell_fuel",
-      label: "Do you smell fuel strongly when you try to start it?",
+      label: "Did you notice a strong fuel smell when starting?",
       type: "radio",
       options: ["Yes, strong fuel smell", "No smell", "Not sure"],
       showIf: a => ["Cranks slowly but won't fire", "Cranks fine but won't start"].includes(a.what_happens),
@@ -125,13 +116,6 @@ const SYMPTOM_QUESTIONS = {
     },
     // Oil pressure branch
     {
-      id: "oil_level",
-      label: "When did you last check the oil level?",
-      type: "radio",
-      options: ["Recently — it was fine", "Recently — it was low", "A long time ago", "Never checked"],
-      showIf: a => (a.which_lights || []).includes("Oil pressure"),
-    },
-    {
       id: "oil_consumption",
       label: "Does the car seem to use more oil than usual?",
       type: "radio",
@@ -144,13 +128,6 @@ const SYMPTOM_QUESTIONS = {
       label: "Where is the temperature gauge sitting?",
       type: "radio",
       options: ["In the red / very high", "Higher than normal", "Normal", "Not sure"],
-      showIf: a => (a.which_lights || []).includes("Temperature (overheating)"),
-    },
-    {
-      id: "coolant_level",
-      label: "Have you checked the coolant / water level?",
-      type: "radio",
-      options: ["Yes — it's low", "Yes — it looks fine", "No, haven't checked", "Not sure"],
       showIf: a => (a.which_lights || []).includes("Temperature (overheating)"),
     },
     // Brake / ABS
@@ -210,7 +187,7 @@ const SYMPTOM_QUESTIONS = {
     },
     {
       id: "knocking_engine_speed",
-      label: "Does it get faster as you rev the engine?",
+      label: "Did the noise speed up as engine speed increased?",
       type: "radio",
       options: ["Yes, keeps up with engine revs", "No, stays the same", "Not sure"],
       showIf: a => a.noise_type === "Knocking / thumping",
@@ -372,13 +349,6 @@ const SYMPTOM_QUESTIONS = {
       options: ["Yes, clear / light brown fluid", "No fluid seen", "Not sure"],
       showIf: a => ["Pedal feels soft or spongy", "Pedal goes almost to the floor"].includes(a.brake_main_issue),
     },
-    {
-      id: "brake_fluid_level",
-      label: "Have you checked the brake fluid reservoir?",
-      type: "radio",
-      options: ["Yes — it's low", "Yes — looks fine", "No, haven't checked"],
-      showIf: a => ["Pedal feels soft or spongy", "Pedal goes almost to the floor"].includes(a.brake_main_issue),
-    },
     // Pulling → stuck caliper or pad wear
     {
       id: "pull_direction",
@@ -456,14 +426,6 @@ const SYMPTOM_QUESTIONS = {
       options: ["Right when I start the car", "While driving", "After I turn it off", "All the time"],
       showIf: a => a.smell_type === "Petrol / fuel",
     },
-    // Exhaust inside cabin → CO risk
-    {
-      id: "headache",
-      label: "Do you or passengers feel headaches, dizziness, or drowsiness while driving?",
-      type: "radio",
-      options: ["Yes", "No", "Not sure"],
-      showIf: a => a.smell_type === "Exhaust fumes inside the cabin",
-    },
     // Leak details
     {
       id: "fluid_colour",
@@ -500,7 +462,7 @@ const SYMPTOM_QUESTIONS = {
     },
     {
       id: "alternator_signs",
-      label: "When the car is running, do the lights dim when you rev or use electronics?",
+      label: "Did you notice lights dimming with changes in engine speed or electrical use?",
       type: "radio",
       options: ["Yes, everything dims at idle", "Slightly", "No, all looks normal"],
       showIf: a => (a.what_broken || []).includes("Battery drains overnight or quickly"),
@@ -539,12 +501,6 @@ const SYMPTOM_QUESTIONS = {
       label: "When does it happen?",
       type: "checkbox",
       options: ["When starting", "While driving normally", "When accelerating", "When braking / slowing down", "When turning", "Randomly with no clear pattern", "All the time"],
-    },
-    {
-      id: "affects_driving",
-      label: "Does it affect your ability to drive safely?",
-      type: "radio",
-      options: ["Yes — it feels unsafe", "Not yet, but I'm concerned", "No — just an annoyance"],
     },
     {
       id: "getting_worse",

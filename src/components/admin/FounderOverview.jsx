@@ -1,3 +1,6 @@
+import EstimateFeedback from "./EstimateFeedback";
+import { eligible } from "../../../supabase/functions/_shared/access.js";
+import {compare,labels} from "@/lib/quoteRange";
 import {
   Users, BarChart2, Car, MessageSquare, Wrench, DollarSign,
   Zap, ShieldAlert, TrendingUp, Activity, ArrowUpRight, CheckCircle2
@@ -10,7 +13,7 @@ import { format, subDays } from "date-fns";
 
 const COLORS = ["#0077cc", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
 
-function KpiCard({ label, value, icon: Icon, color, sub, trend }) {
+function KpiCard({ label, value, icon: Icon, color, sub = "", trend = 0 }) {
   return (
     <div className="bg-card border border-border rounded-xl p-5">
       <div className="flex items-start justify-between">
@@ -57,15 +60,15 @@ export default function FounderOverview({
   const monthAgo = subDays(new Date(), 30).toISOString();
 
   // ── Revenue ──
-  const purchases = creditTransactions.filter(t => t.action === "purchase" && t.amount_paid_aud);
-  const totalRevenue = purchases.reduce((s, t) => s + (t.amount_paid_aud || 0), 0);
-  const refunded = creditTransactions.filter(t => t.action === "refund" && t.amount_paid_aud).reduce((s, t) => s + (t.amount_paid_aud || 0), 0);
+  const purchases = creditTransactions.filter(t => t.action === "purchase" && t.status === "success" && Number(t.amount_paid_aud)>0);
+  const totalRevenue = purchases.reduce((s, t) => s + Number(t.amount_paid_aud || 0), 0);
+  const refunded = creditTransactions.filter(t => t.action === "refund" && t.status === "success" && Number(t.amount_paid_aud)>0).reduce((s, t) => s + Number(t.amount_paid_aud || 0), 0);
   const netRevenue = totalRevenue - refunded;
-  const revenue30d = purchases.filter(t => t.created_date > monthAgo).reduce((s, t) => s + (t.amount_paid_aud || 0), 0);
+  const revenue30d = purchases.filter(t => t.created_date > monthAgo).reduce((s, t) => s + Number(t.amount_paid_aud || 0), 0);
 
   // ── Subscriptions (MRR estimate) ──
-  const paidMechanics = mechanicProfiles.filter(m => m.subscription_tier === "starter" || m.subscription_tier === "featured");
-  const mrrEstimate = mechanicProfiles.reduce((s, m) => s + (m.subscription_tier === "featured" ? 49.99 : m.subscription_tier === "starter" ? 29.99 : 0), 0);
+  const paidMechanics = mechanicProfiles.filter(m => ["starter","featured"].includes(m.subscription_tier) && m.stripe_subscription_id && !m.subscription_cancel_at);
+  const mrrEstimate = paidMechanics.reduce((s, m) => s + (m.subscription_tier === "featured" ? 49.99 : m.subscription_tier === "starter" ? 29.99 : 0), 0);
 
   // ── Leads funnel ──
   const claimedLeads = leads.filter(l => l.status === "claimed");
@@ -102,15 +105,13 @@ export default function FounderOverview({
     const dayStr = format(d, "yyyy-MM-dd");
     return {
       date: format(d, "dd MMM"),
-      Revenue: purchases.filter(t => t.created_date?.startsWith(dayStr)).reduce((s, t) => s + (t.amount_paid_aud || 0), 0),
+      Revenue: purchases.filter(t => t.created_date?.startsWith(dayStr)).reduce((s, t) => s + Number(t.amount_paid_aud || 0), 0),
     };
   });
 
-  const verdictData = [
-    { name: "Fair", value: quotes.filter(q => q.verdict === "fair").length },
-    { name: "High", value: quotes.filter(q => q.verdict === "high").length },
-    { name: "Ripoff", value: quotes.filter(q => q.verdict === "ripoff").length },
-  ].filter(d => d.value > 0);
+  const verdictData = Object.entries(labels).map(([tier,name])=>({
+    name, value: quotes.filter(q=>compare(q)===tier).length
+  })).filter(d=>d.value>0);
 
   const stateData = (() => {
     const counts = {};
@@ -131,11 +132,13 @@ export default function FounderOverview({
   })();
 
   const recentUsers = users.slice(0, 7);
-  const activeMechanics = mechanicProfiles.filter(m => m.is_active).length;
-  const avgBSMeter = quotes.length ? (quotes.reduce((s, q) => s + (q.bs_meter || 0), 0) / quotes.length).toFixed(1) : "—";
+  const activeMechanics = mechanicProfiles.filter(eligible).length;
+  const helpful = quotes.filter(q=>q.feedback === "helpful").length;
 
   return (
     <div className="space-y-8">
+      <p className="text-sm text-muted-foreground">Dashboard counts use up to 500 accessible records per category. Credit sales exclude subscriptions and processing fees. Compare with Stripe before making financial decisions.</p>
+      <EstimateFeedback />
       {/* ── Attention needed ── */}
       {attentionItems.length > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -164,9 +167,9 @@ export default function FounderOverview({
       <div>
         <SectionTitle>Business</SectionTitle>
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <KpiCard label="Net Revenue (all time)" value={`$${netRevenue.toFixed(2)}`} icon={DollarSign} color="bg-emerald-500" sub={refunded > 0 ? `$${refunded.toFixed(2)} refunded` : `${purchases.length} purchases`} />
-          <KpiCard label="Revenue (30 days)" value={`$${revenue30d.toFixed(2)}`} icon={TrendingUp} color="bg-green-600" />
-          <KpiCard label="Est. Mechanic MRR" value={`$${mrrEstimate.toFixed(0)}`} icon={Zap} color="bg-violet-500" sub={`${paidMechanics.length} paid subscriptions`} />
+          <KpiCard label="Credit sales less refunds" value={`$${netRevenue.toFixed(2)}`} icon={DollarSign} color="bg-emerald-500" sub={refunded > 0 ? `$${refunded.toFixed(2)} refunded` : `${purchases.length} purchases`} />
+          <KpiCard label="Credit sales (30 days)" value={`$${revenue30d.toFixed(2)}`} icon={TrendingUp} color="bg-green-600" />
+          <KpiCard label="Est. renewals per month" value={`$${mrrEstimate.toFixed(0)}`} icon={Zap} color="bg-violet-500" sub={`${paidMechanics.length} workshop plans`} />
           <KpiCard label="Active Mechanics" value={activeMechanics} icon={Wrench} color="bg-blue-500" sub={`of ${mechanicProfiles.length} total`} />
         </div>
       </div>
@@ -180,19 +183,19 @@ export default function FounderOverview({
           <KpiCard label="Car Checks" value={carChecks.length} icon={Car} color="bg-indigo-500" trend={carChecks.filter(c => c.created_date > weekAgo).length} sub="this week" />
           <KpiCard label="Logbook Entries" value={logbookEntries.length} icon={CheckCircle2} color="bg-teal-500" />
           <KpiCard label="Community Posts" value={posts.length} icon={MessageSquare} color="bg-amber-500" />
-          <KpiCard label="Avg BS Meter" value={avgBSMeter} icon={Activity} color="bg-red-500" sub="/10" />
+          <KpiCard label="Helpful reports" value={helpful} icon={Activity} color="bg-blue-500" sub={String(helpful+negativeFeedback) + " responses"} />
         </div>
       </div>
 
       {/* ── Revenue + Lead funnel ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-card border border-border rounded-xl p-5">
-          <SectionTitle>Revenue (Last 14 Days)</SectionTitle>
+          <SectionTitle>Credit sales (last 14 days)</SectionTitle>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={revenueData} margin={{ top: 5, right: 5, bottom: 5, left: -15 }}>
               <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-              <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} formatter={(v) => [`$${v.toFixed(2)}`, "Revenue"]} />
+              <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} formatter={(v) => [`$${Number(v).toFixed(2)}`, "Revenue"]} />
               <Bar dataKey="Revenue" fill="#22c55e" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -243,7 +246,7 @@ export default function FounderOverview({
       {/* ── Verdicts + states ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-card border border-border rounded-xl p-5">
-          <SectionTitle>Quote Verdicts</SectionTitle>
+          <SectionTitle>Quote comparisons</SectionTitle>
           {verdictData.length > 0 ? (
             <ResponsiveContainer width="100%" height={180}>
               <PieChart>
@@ -306,7 +309,7 @@ export default function FounderOverview({
                   <p className="text-xs font-semibold truncate">{u.full_name || "—"}</p>
                   <p className="text-[11px] text-muted-foreground truncate">{u.email}</p>
                 </div>
-                <span className="text-[11px] text-muted-foreground flex-shrink-0">{format(new Date(u.created_date), "dd MMM")}</span>
+                <span className="text-[11px] text-muted-foreground flex-shrink-0">{Number.isFinite(Date.parse(u.created_date)) ? format(new Date(u.created_date), "dd MMM") : "—"}</span>
               </div>
             ))}
             {recentUsers.length === 0 && <p className="text-muted-foreground text-sm text-center py-6">No users yet.</p>}

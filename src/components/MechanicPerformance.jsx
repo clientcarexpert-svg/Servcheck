@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
-import { Zap, CheckCircle, DollarSign, TrendingUp, Target, Clock, MessageSquare, Award } from "lucide-react";
+import { Zap, CheckCircle, DollarSign, TrendingUp, Target, MessageSquare, Award } from "lucide-react";
 import { format, subDays, startOfDay } from "date-fns";
 
 function StatCard({ icon: Icon, label, value, sublabel, color = "text-foreground" }) {

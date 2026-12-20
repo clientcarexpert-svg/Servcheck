@@ -72,11 +72,11 @@ export function useKeyboardNavigation(containerRef, options = {}) {
  * Hook to manage focus restoration (useful for modals)
  */
 export function useFocusRestore(shouldRestore = true) {
-  const previousFocusRef = useRef();
+  const previousFocusRef = useRef(/** @type {HTMLElement|null} */ (null));
 
   useEffect(() => {
     if (shouldRestore) {
-      previousFocusRef.current = document.activeElement;
+      previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
 
     return () => {

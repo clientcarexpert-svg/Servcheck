@@ -10,11 +10,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Receipt, ShieldCheck, X } from "lucide-react";
+import { ShieldCheck, X } from "lucide-react";
 
 const STATES = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"];
 
-function Field({ label, required, children }) {
+function Field({ label, required = false, children }) {
   return (
     <div className="space-y-1.5">
       <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -88,7 +88,7 @@ export default function CommunityPostForm({
           <Field label="Price paid" required>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-muted-foreground">$</span>
-              <Input type="number" min="0" placeholder="0" value={form.price_paid} onChange={(e) => update("price_paid", e.target.value)} className={`${inputCls} pl-8`} required />
+              <Input type="number" min="0.01" step="0.01" placeholder="0" value={form.price_paid} onChange={(e) => update("price_paid", e.target.value)} className={`${inputCls} pl-8`} required />
             </div>
           </Field>
         </div>
@@ -97,27 +97,7 @@ export default function CommunityPostForm({
           <Input placeholder="e.g. Bob's Auto" value={form.mechanic_name} onChange={(e) => update("mechanic_name", e.target.value)} className={inputCls} />
         </Field>
 
-        <div>
-          <input type="file" accept="image/*,application/pdf" ref={fileInputRef} className="hidden" onChange={(e) => setReceiptFile(e.target.files[0])} />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current.click()}
-            className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-3.5 text-left text-sm transition-colors ${
-              receiptFile
-                ? "border-emerald-400 bg-emerald-50 text-emerald-700"
-                : "border-border text-muted-foreground hover:border-accent/60 hover:bg-secondary/40"
-            }`}
-          >
-            <Receipt className="h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">
-              {receiptFile ? receiptFile.name : "Attach receipt or invoice"}
-              <span className="block text-xs opacity-70">
-                {receiptFile ? "Ready to verify" : "Optional — earns a Verified badge"}
-              </span>
-            </span>
-          </button>
-        </div>
-
+        <p className="text-sm text-slate-600">After review, your vehicle, area, workshop and price will be visible to other members. Leave out personal details.</p>
         <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -126,7 +106,7 @@ export default function CommunityPostForm({
           <div className="flex gap-2">
             <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
             <Button type="submit" disabled={submitting} className="bg-accent text-accent-foreground hover:bg-accent/90">
-              {submitting ? "Posting..." : "Post anonymously"}
+              {submitting ? "Posting..." : "Submit for review"}
             </Button>
           </div>
         </div>

@@ -23,7 +23,7 @@ const sel = "h-11 w-full rounded-lg bg-slate-100 border-0 px-3 font-medium text-
 
 export default function CarSetupModal({ onClose, onSaved }) {
   const [form, setForm] = useState({
-    car_make: "", car_model: "", car_year: "", variant: "", body_style: "",
+    _customModel: "", _customVariant: "", car_make: "", car_model: "", car_year: "", variant: "", body_style: "",
     rego: "", color: "", state: "", suburb: "",
     transmission: "", fuel_type: "", service_history: "",
     known_issues: "", last_service_date: "", last_service_odometer: "",

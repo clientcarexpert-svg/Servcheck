@@ -87,7 +87,7 @@ const injectSchema = (id, data) => {
   let el = document.querySelector(`script[data-schema="${id}"]`);
   if (!el) {
     el = document.createElement("script");
-    el.type = "application/ld+json";
+    el.setAttribute("type", "application/ld+json");
     el.setAttribute("data-schema", id);
     document.head.appendChild(el);
   }
@@ -208,7 +208,7 @@ export const SERVICE_SCHEMA = {
   "serviceType": "Automotive Quote Analysis",
   "provider": { "@type": "Organization", "name": "ServCheck" },
   "areaServed": { "@type": "Country", "name": "Australia" },
-  "description": "Submit your mechanic quote and get an instant fairness verdict based on real Australian pricing data.",
+  "description": "Submit your mechanic quote and get an indicative AI estimate for Australia.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AUD" }
 };
 
@@ -236,7 +236,7 @@ export const QUOTE_FAQ_SCHEMA = {
     {
       "@type": "Question",
       "name": "What is a fair price for a logbook service in Australia?",
-      "acceptedAnswer": { "@type": "Answer", "text": "A minor service typically costs $220–$245. A logbook or major service ranges from $370–$385. Prices vary by city, car make, and workshop. Sydney and Melbourne tend to be 10–30% higher than regional areas." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Prices vary by vehicle, service interval, parts and location. Compare itemised quotes." }
     },
     {
       "@type": "Question",
@@ -246,12 +246,12 @@ export const QUOTE_FAQ_SCHEMA = {
     {
       "@type": "Question",
       "name": "How do I find a trusted mechanic near me in Australia?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Use ServCheck's mechanic directory to search by suburb or postcode. All listed mechanics are verified and reviewed by real Australian car owners." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Use ServCheck's mechanic directory to search by suburb or postcode. Check current qualifications and the scope of the work directly." }
     },
     {
       "@type": "Question",
       "name": "Is ServCheck free to use?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Checking your mechanic quote, browsing the directory, and using the digital logbook are all free for Australian car owners." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Checking a quote requires five credits. Eligible first accounts on a device receive five credits." }
     }
   ]
 };

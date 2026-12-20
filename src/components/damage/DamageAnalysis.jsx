@@ -6,7 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import DamageResult from "./DamageResult";
 
-export default function DamageAnalysis({ fileUrl, detected = {}, onClear }) {
+export default function DamageAnalysis({ fileUrl, detected = { car_make: "", car_model: "", car_year: "" }, onClear }) {
   const [carMake, setCarMake] = useState(detected.car_make || "");
   const [carModel, setCarModel] = useState(detected.car_model || "");
   const [carYear, setCarYear] = useState(detected.car_year || "");

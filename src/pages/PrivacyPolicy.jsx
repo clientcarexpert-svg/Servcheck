@@ -53,12 +53,12 @@ export default function PrivacyPolicy() {
       {/* Body */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-        <P>This Privacy Policy describes how <Strong>ServCheck Pty Ltd (ACN ___ ___ ___)</Strong> ("ServCheck", "we", "us", and "our") collects, uses, and shares your personal information when you use our website and mobile applications (collectively, the "Service"). It applies to all users of the Service, including vehicle owners ("Customers") and mechanics, workshops, and dealers ("Partners").</P>
+        <P>This Privacy Policy describes how <Strong>ServCheck</Strong> ("ServCheck", "we", "us", and "our") collects, uses, and shares your personal information when you use our website and mobile applications (collectively, the "Service"). It applies to all users of the Service, including vehicle owners ("Customers") and mechanics, workshops, and dealers ("Partners").</P>
         <P>Please read this Privacy Policy carefully. By using the Service, you acknowledge that you have read and understood how we handle your personal information as described in this policy.</P>
 
         <H2>1. About Us and This Policy</H2>
-        <P>ServCheck Pty Ltd operates an Australian automotive transparency platform that enables Customers to check mechanic quotes, understand car symptoms, maintain a digital logbook, and connect with verified Partners. It also enables Partners to receive customer leads and manage their business listings. Where our handling of information differs depending on whether you are a Customer or a Partner, we explain that difference clearly.</P>
-        <P>We handle personal information in accordance with the <Strong>Privacy Act 1988 (Cth)</Strong> and the 13 Australian Privacy Principles (APPs). We have chosen to comply with the Privacy Act and the APPs in full, regardless of whether any small business exemption would otherwise apply, because our platform involves the disclosure of Customer contact details to Partners. In addition, since 10 June 2025, any individual may bring a claim for a serious invasion of privacy regardless of business turnover, and we handle your information with that framework in mind.</P>
+        <P>ServCheck operates an Australian automotive transparency platform that enables Customers to check mechanic quotes, understand car symptoms, maintain a digital logbook, and connect with verified Partners. It also enables Partners to receive customer leads and manage their business listings. Where our handling of information differs depending on whether you are a Customer or a Partner, we explain that difference clearly.</P>
+        <P>Our privacy practices are guided by the Australian Privacy Principles. Contact us about access, corrections, deletion or complaints using the details below.</P>
 
         <H2>2. What Personal Information We Collect</H2>
         <H3>Information We Collect From Everyone</H3>
@@ -74,19 +74,20 @@ export default function PrivacyPolicy() {
           <LI><Strong>Uploaded documents</Strong>, including photos or PDFs of quotes, invoices, and receipts. These documents may contain personal information such as your name, address, phone number, or registration plate. Please refer to section 5 for a detailed explanation of how we minimise the processing of that information.</LI>
           <LI><Strong>Car symptom enquiries</Strong>, including the vehicle details you provide, the symptoms you select or describe, your contextual answers, and your suburb and state. Please refer to section 6 for more detail.</LI>
           <LI><Strong>Quote and diagnostic requests</Strong>, including the service needed or problem described, vehicle details, suburb, and your chosen contact method, which are shared with matching Partners as described in section 8.</LI>
+          <LI><Strong>Optional quote follow-up.</Strong> Your decision, scope and final amount are linked to your saved quote. Only if you opt in, a matching bill can contribute to internal group statistics on estimate quality. Results appear to authorised staff once at least five different drivers contribute. Untick the option and save to withdraw from future calculations, or remove the entry from the saved quote. This does not publish a review or notify the repairer.</LI>
           <LI><Strong>Community submissions</Strong>, including prices paid, shop names, and service types.</LI>
           <LI><Strong>Payment records</Strong>, including credit purchases and transaction history. Card details are held exclusively by our payment processor and are never stored by us.</LI>
         </UL>
         <H3>Information We Collect From Partners</H3>
         <UL>
           <LI><Strong>Business identity information</Strong>, including business name, ABN, business address, suburb, postcode, state, business phone number, contact person name, bio, and specialties.</LI>
-          <LI><Strong>Licence and verification documents</Strong>, including copies of your motor vehicle repairer's or dealer's licence or equivalent, together with your licence type and number. These are sensitive business records and we restrict internal access to them. They are not displayed publicly.</LI>
+          <LI><Strong>Partner evidence.</Strong> Business or trade credential references, redacted address evidence and review outcomes are used to assess eligibility for lead access.</LI>
           <LI><Strong>Verification contact details</Strong>, including the email address used for one-time passcode (OTP) verification.</LI>
           <LI><Strong>Marketplace activity data</Strong>, including lead preferences, leads viewed and claimed, diagnostic offers, bookings, response and performance metrics, and subscription tier and billing status.</LI>
           <LI><Strong>Public profile information</Strong>, including your business name, suburb, specialties, service radius, and rating, which are displayed publicly on the platform. Your ABN and licence documents are not displayed publicly.</LI>
         </UL>
         <H3>Information We Deliberately Do Not Collect</H3>
-        <P>We do not collect government identifiers of individuals (such as driver licence numbers, passport numbers, or Medicare numbers), financial account numbers, or sensitive information as defined in the Privacy Act. Please do not upload such material. If we become aware that it has been submitted, we will delete it.</P>
+        <P>Do not upload identity documents, banking details, personal licence numbers or medical information. For business checks supply only the requested business credentials and a redacted address document.</P>
 
         <H2>3. How We Collect Information</H2>
         <P>We collect information in the following ways:</P>
@@ -105,7 +106,7 @@ export default function PrivacyPolicy() {
           <LI>To match Customer requests with Partners and deliver leads.</LI>
           <LI>To verify Partner licences and business identities.</LI>
           <LI>To process payments, credits, refunds, and subscriptions.</LI>
-          <LI>To generate resale reports and savings summaries.</LI>
+          <LI>To provide service records and resale reports.</LI>
           <LI>To send service reminders and in-app notifications.</LI>
           <LI>To moderate community content and prevent fraud.</LI>
           <LI>To enforce our terms and meet our legal obligations.</LI>
@@ -114,21 +115,15 @@ export default function PrivacyPolicy() {
         <P><Strong>We do not sell your personal information. We do not use your personal information to train artificial intelligence models. We do not use your information for third-party direct marketing.</Strong></P>
 
         <H2>5. AI Features and How We Protect Your Documents</H2>
-        <P>The Service uses AI language models for quote analysis, used car valuations, service predictions, the car symptom guide, community content moderation, and feedback analysis. We apply the following data minimisation practices:</P>
-        <UL>
-          <LI>When you scan a quote or receipt, an extraction step pulls out only the structured fields required and is instructed to exclude personal names, addresses, phone numbers, and registration plates.</LI>
-          <LI>Pricing analysis is then performed on those structured fields only. Your original document is not used in the analysis step.</LI>
-          <LI>Receipt images used for community post verification are analysed once and the file reference is discarded immediately after processing.</LI>
-          <LI>When you upload a receipt through the Upload to Earn feature in the logbook, the image is uploaded temporarily for extraction only. The original file reference is permanently discarded after processing. Only the extracted structured fields (service type, date, odometer reading, cost, parts, and workshop name) are saved. Our extraction prompt explicitly instructs the AI to exclude all personal identifiers, including customer name, address, phone number, email address, registration plate, VIN, and payment details. A client-side scrub also runs over the output before any data is saved.</LI>
-          <LI>AI moderation of community posts reviews only the shop name and service type fields.</LI>
-        </UL>
+        <P>AI assists with estimates, vehicle questions and document scanning. Selected images or PDFs can be stored in Supabase and sent to Anthropic for processing. The AI may see the original image before fields are extracted. Remove personal and payment details before scanning or enter the work manually. Estimates can be wrong.</P>
+        <P>Files may remain in storage after processing. Contact us to request removal. Verification evidence is for credential review and is separate from the quote scanner.</P>
 
         <H2>6. The Car Symptom Guide</H2>
-        <P>When you use the Car Symptom Guide, we collect the vehicle details you provide, the symptoms you select or describe, your contextual answers, and your suburb and state. This information (without your personal contact details) is sent to our AI provider to generate a guidance report. The report may include a ranked list of possible causes, a priority and urgency indicator, an indicative repair cost range, and suggested questions to ask a mechanic. We store the report so that you can view it again at any time.</P>
-        <P><Strong>The Car Symptom Guide produces general information only. It is not a professional mechanical diagnosis and it does not determine whether your vehicle is safe to drive.</Strong> Its legal status, limitations, and the conditions that apply to your use of it are set out in our Customer Terms of Service.</P>
+        <P>The checker prepares your note on your device. If you request the optional AI report, we send the vehicle details, symptoms, answers and recent work you entered to our AI provider to match possible causes and workshop questions. Leave names, contact details, number plates and other personal information out of free text.</P>
+        <P>We may store the submitted details and report with your account. Copying your note places it on your device clipboard. ServCheck does not automatically send the note to a workshop.</P>
 
         <H2>7. How We Use Automated Processing</H2>
-        <P>Several features on ServCheck use automated processing to generate results from the information you provide. From 10 December 2026, the Privacy Act will require businesses to be transparent about this. We are making this disclosure now, ahead of that date.</P>
+        <P>ServCheck uses automated tools for the features below. Ask for a review if you think an output is wrong.</P>
         <P>The table below sets out each automated feature, the information it uses, and what it does. None of these processes makes a binding decision about you. Every result is an estimate or a guide that you are free to act on or disregard.</P>
 
         <div className="overflow-x-auto my-4 rounded-xl border border-border">
@@ -150,7 +145,7 @@ export default function PrivacyPolicy() {
                 [
                   "Car symptom guide",
                   "Your vehicle, the symptoms you select, and any context you provide",
-                  "Produces a list of possible causes and an indicative cost range. You should always confirm the output with a qualified mechanic before acting on it."
+                  "Matches your observations to possible causes and questions for a mechanic."
                 ],
                 [
                   "Used car check and valuation",
@@ -159,8 +154,8 @@ export default function PrivacyPolicy() {
                 ],
                 [
                   "Document scanning",
-                  "The structured fields extracted from your uploaded quote or receipt",
-                  "Pre-fills your logbook or community form. You may edit or discard the pre-filled information before saving."
+                  "Your uploaded document or photo and the details extracted from it",
+                  "Can fill in your quote details. Check them before you request an estimate. Vehicle photos can also be assessed for visible damage."
                 ],
                 [
                   "Service predictions",
@@ -170,12 +165,12 @@ export default function PrivacyPolicy() {
                 [
                   "Lead matching",
                   "Your suburb, vehicle details, and the service or problem you describe",
-                  "Determines which mechanics or dealers receive your request. Submitting a request does not commit you to engaging any particular Partner."
+                  "Eligible mechanics in your state may see the vehicle, suburb, job and pricing when you post a quote. The claiming mechanic may receive your name, email, phone and notes. Paid plans can provide earlier access."
                 ],
                 [
                   "Community post moderation",
                   "The shop name and service type fields in your community submission",
-                  "Flags posts for human review before they are published. No post is deleted without a person reviewing it first."
+                  "Holds submissions for review before publication."
                 ],
               ].map(([feature, info, effect]) => (
                 <tr key={feature} className="hover:bg-muted/40 transition-colors">
@@ -193,8 +188,8 @@ export default function PrivacyPolicy() {
         <P><Strong>Marketplace participants.</Strong> When a Customer submits a quote, diagnostic, or symptom-related request, matching Partners receive the vehicle details, the service or problem description, the Customer's suburb (not street address), and the contact details the Customer has chosen to share. When a Partner responds to or claims a lead, the Customer receives the Partner's business name, contact details, and profile information. Partners are required to use Customer information only for the purpose of responding to that specific request and must not use it for marketing lists or resale. This obligation is set out in the Partner Terms of Service.</P>
         <P><Strong>Service providers.</Strong> We share information with the following third-party service providers:</P>
         <UL>
-          <LI><Strong>Base44</Strong>, our application platform, which processes and stores the data described in this policy on our behalf.</LI>
-          <LI><Strong>AI sub-processors</Strong>, which Base44 routes AI requests through to perform the functions described in sections 5 and 6. Current sub-processors include Anthropic, OpenAI, and Google.</LI>
+          <LI><Strong>Supabase</Strong> provides account authentication, database services, file storage and backend functions. Vercel hosts the website and processes web requests.</LI>
+          <LI><Strong>Anthropic</Strong> processes requests for AI features, which may include files and vehicle details.</LI>
           <LI><Strong>Stripe</Strong>, which processes payments on our behalf. We never receive or store your full card number.</LI>
           <LI><Strong>Apple and Google</Strong>, which receive standard installation and purchase data when you install the app from their respective platforms, governed by their own privacy policies.</LI>
         </UL>
@@ -202,20 +197,17 @@ export default function PrivacyPolicy() {
         <P><Strong>Business transfers.</Strong> If ServCheck is sold, merged, or restructured, personal information may be transferred to the successor entity. We will provide notice to affected users before any such transfer occurs.</P>
 
         <H2>9. Overseas Disclosure</H2>
-        <P>Our infrastructure provider (Base44), its AI sub-processors (Anthropic, OpenAI, and Google), and Stripe store and process data on servers located in the <Strong>United States</Strong> and other overseas jurisdictions. By using the Service, particularly AI-powered features and document uploads, your personal information may be transmitted to and processed by these overseas providers.</P>
-        <P>Several features also send non-identifying information overseas, including vehicle make, model, year, fuel type, transmission, and odometer reading; the symptoms you select; and your suburb and state. This data is not linked to your name or contact details when it is transmitted.</P>
-        <P>We take reasonable steps to ensure that overseas recipients handle your information in a manner consistent with the Australian Privacy Principles. If you do not wish your information to be processed overseas, please do not use the AI-powered features of the Service. Core directory browsing does not require overseas data processing.</P>
-        <Note>We plan to progressively move document and AI processing to infrastructure under our direct control, which will reduce overseas data flows. This policy will be updated when that transition occurs.</Note>
+        <P>Our primary Supabase project is in Sydney. Hosting, payment, support and AI providers may also process data overseas, including in the United States. Avoid including personal details in free text and uploaded files.</P>
 
         <H2>10. Security, Storage, and Retention</H2>
         <UL>
           <LI>We take reasonable technical and organisational measures to protect personal information, including encryption in transit (TLS), access controls, and role-based permissions.</LI>
           <LI>Payment credentials are held exclusively by Stripe, which is PCI-DSS compliant.</LI>
-          <LI>Partner licence documents are retained while the account is active and for 12 months after closure, after which they are deleted.</LI>
-          <LI>Transaction and tax records are kept for seven years as required by law.</LI>
+          <LI>We retain partner evidence for assessment, dispute handling and applicable record-keeping duties. We aim to destroy or de-identify records when no longer needed.</LI>
+          <LI>Transaction and tax records are retained for applicable legal record-keeping periods.</LI>
           <LI>Symptom guide reports, logbook entries, and other account content are retained while your account remains active or until you delete them.</LI>
         </UL>
-        <P><Strong>Account deletion.</Strong> You can permanently delete your account at any time through the in-app settings (Profile then Settings). Deletion removes your personal information, logbook entries, uploads, listings, and symptom reports, except for records we are legally required to retain and de-identified aggregate data.</P>
+        <P><Strong>Account deletion.</Strong> Use account settings to initiate deletion. Contact us for help with associated files and records. Some information may be retained for legal obligations and unresolved disputes.</P>
         <P><Strong>Data breaches.</Strong> We maintain a data breach response plan. If we identify or suspect an eligible data breach, we will assess it promptly and, where the breach is likely to result in serious harm, we will notify affected individuals and the Office of the Australian Information Commissioner (OAIC) in accordance with the Notifiable Data Breaches scheme under Part IIIC of the Privacy Act.</P>
 
         <H2>11. Cookies, Local Storage, and Analytics</H2>
@@ -245,10 +237,7 @@ export default function PrivacyPolicy() {
 
         {/* Footer block */}
         <div className="mt-10 pt-6 border-t border-border rounded-xl bg-muted/40 px-4 py-4 space-y-1 text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground text-xs uppercase tracking-widest mb-2">ServCheck Pty Ltd</p>
-          <p>ACN: ___ ___ ___</p>
-          <p>ABN: ___ ___ ___ ___</p>
-          <p>Registered address: ____________________</p>
+          <p className="font-semibold text-foreground text-xs uppercase tracking-widest mb-2">ServCheck</p>
           <p>Contact: <a href="mailto:allenquiries@servcheck.com.au" className="text-accent underline underline-offset-2">allenquiries@servcheck.com.au</a></p>
         </div>
 

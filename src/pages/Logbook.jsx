@@ -9,7 +9,7 @@ import AIServicePrediction from "@/components/AIServicePrediction";
 import ReceiptScanner from "@/components/ReceiptScanner";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Plus, Wrench, Bell, ChevronDown, ChevronUp, Trash2, X, ChevronRight, Calendar, Gauge, DollarSign, MapPin, Receipt } from "lucide-react";
+import { BookOpen, Plus, Wrench, Bell, ChevronDown, ChevronUp, Trash2, X, ChevronRight, Calendar, Gauge, Receipt } from "lucide-react";
 import UploadToEarnModal from "../components/UploadToEarnModal";
 import BulkBackfillModal from "../components/backfill/BulkBackfillModal";
 import { SkeletonGrid } from "@/components/SkeletonLoader";
@@ -115,7 +115,7 @@ export default function Logbook() {
     let monthsLeft = null;
     if (r.service_date && r.next_due_months) {
       const dueDate = new Date(new Date(r.service_date).getTime() + r.next_due_months * 30 * 24 * 60 * 60 * 1000);
-      monthsLeft = Math.round((dueDate - new Date()) / (30 * 24 * 60 * 60 * 1000));
+      monthsLeft = Math.round((dueDate.getTime() - Date.now()) / (30 * 24 * 60 * 60 * 1000));
     }
     const urgent = (kmLeft !== null && kmLeft < 5000) || (monthsLeft !== null && monthsLeft <= 1);
     const warning = (kmLeft !== null && kmLeft < 10000) || (monthsLeft !== null && monthsLeft <= 3);

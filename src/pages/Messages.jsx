@@ -2,12 +2,12 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import SEOHead from "../components/SEOHead";
 import { base44 } from "@/api/base44Client";
-import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, Send, Loader2, ChevronLeft, Car, Wrench, Clock, CheckCircle2, Phone, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { MessageSquare, Send, Loader2, ChevronLeft, Car, CheckCircle2, Phone, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { formatDistanceToNow, format } from "date-fns";
-import { fireMessageNotification, requestNotificationPermissionSilently } from "@/lib/notifications";
+import { requestNotificationPermissionSilently } from "@/lib/notifications";
 
 // A unified inbox merging QuoteRequests + DiagnosticOffers into one thread list
 export default function Messages() {
@@ -138,7 +138,7 @@ export default function Messages() {
       });
 
       // Sort by most recent
-      allThreads.sort((a, b) => new Date(b.lastTime) - new Date(a.lastTime));
+      allThreads.sort((a, b) => new Date(b.lastTime).getTime() - new Date(a.lastTime).getTime());
       setThreads(allThreads);
     } catch (err) {
       console.error(err);

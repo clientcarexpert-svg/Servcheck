@@ -97,9 +97,9 @@ export default function MechanicHome() {
           <p className="text-xs font-extrabold uppercase tracking-widest text-slate-500 mb-6">How ServCheck Works for Mechanics</p>
           <div className="space-y-4">
             {[
-              { icon: Zap, title: "Get matched to local leads", desc: "Customers nearby submit quote requests — you get notified instantly.", color: "bg-amber-500" },
-              { icon: DollarSign, title: "Claim leads with credits", desc: "Use your credits to unlock customer contact details. Free leads every month.", color: "bg-emerald-500" },
-              { icon: TrendingUp, title: "Grow your business", desc: "Upgrade to Featured to appear at the top of search results.", color: "bg-blue-500" },
+              { icon: Zap, title: "Get matched to local leads", desc: "Check the portal for eligible jobs. Lead volume varies.", color: "bg-amber-500" },
+              { icon: DollarSign, title: "Unlock job enquiries", desc: "Once approved, you have ten free unlocks in total. After that a paid plan is required.", color: "bg-emerald-500" },
+              { icon: TrendingUp, title: "Grow your business", desc: "Featured is paid placement and early access to eligible leads. Bookings are not guaranteed.", color: "bg-blue-500" },
             ].map((item, i) => (
               <motion.div
                 key={i}

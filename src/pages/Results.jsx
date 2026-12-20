@@ -41,19 +41,15 @@ export default function Results() {
         setData(results[0]);
         // Check mechanic coverage for the user's area
         const quote = results[0];
-        if (quote.state) {
-          base44.functions.invoke("checkMechanicCoverage", {
-            suburb: quote.suburb || "",
-            state: quote.state,
-          }).then(res => {
-            setHasCoverage(res.data?.has_coverage === true);
-          }).catch(() => setHasCoverage(false));
-        } else {
-          setHasCoverage(false);
-        }
+        if (quote.state && quote.suburb) {
+          base44.functions.invoke("getPublicMechanics", {state:quote.state}).then(({data}) => {
+            if (Array.isArray(data?.mechanics)) setHasCoverage(data.mechanics.some(m =>
+              m.accepting_bookings !== false && m.suburb?.trim().toLowerCase() === quote.suburb.trim().toLowerCase()));
+          }).catch(() => { setHasCoverage(false); });
+        } else setHasCoverage(false);
         // Check if there's already an active lead for this quote
         base44.entities.MechanicLead.filter({ quote_check_id: results[0].id }).then(leads => {
-          const active = leads.find(l => l.status === 'available' && l.available_until && new Date(l.available_until) > new Date());
+          const active = leads.find(l => !l.target_mechanic_id && l.sharing_confirmed_at && l.status === 'available' && l.available_until && new Date(l.available_until) > new Date());
           if (active) {
             setActiveLead(active);
             setPosted(true);
@@ -81,9 +77,10 @@ export default function Results() {
 
   const handlePostPublicly = async () => {
     if (posting || posted) return;
+    if (!window.confirm("Share this job with eligible ServCheck mechanics in your state? They can see your vehicle, service, suburb, quote and estimate. The mechanic who claims it can see your name, email, phone and quote notes. Remove private details first. Paid members may get early access. A reply is not guaranteed.")) return;
     setPosting(true);
     try {
-      const res = await base44.functions.invoke("broadcastMechanicLeads", { ...data, id: data.id });
+      const res = await base44.functions.invoke("broadcastMechanicLeads", { id: data.id, consent: true });
       setPosted(true);
       const isMajor = res?.data?.is_major_service;
       if (isMajor) {

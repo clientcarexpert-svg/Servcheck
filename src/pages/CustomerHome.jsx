@@ -20,7 +20,7 @@ const QUICK_ACTIONS = [
 
 const TOOLS = [
   { icon: Wrench, title: "Check a Quote", desc: "Find out instantly if your mechanic is charging fairly.", to: "/check-quote", accent: "bg-[#f97316]", border: "border-[#f97316]" },
-  { icon: Stethoscope, title: "Symptom Checker", desc: "Describe symptoms — get ranked causes, urgency & repair costs.", to: "/symptom-checker", accent: "bg-rose-600", border: "border-rose-600" },
+  { icon: Stethoscope, title: "Symptom Checker", desc: "Describe symptoms — see possible causes and questions for your mechanic.", to: "/symptom-checker", accent: "bg-rose-600", border: "border-rose-600" },
   { icon: Car, title: "Car Buyer Check", desc: "Estimated valuation and checklist before you commit to a purchase.", to: "/buy-car", accent: "bg-blue-600", border: "border-blue-600" },
   { icon: BarChart2, title: "Community Prices", desc: "Prices shared by other Australian drivers.", to: "/community", accent: "bg-emerald-600", border: "border-emerald-600" },
 ];

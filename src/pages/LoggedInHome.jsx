@@ -49,7 +49,7 @@ const TOOLS = [
   {
     icon: Stethoscope,
     title: "Symptom Checker",
-    desc: "Describe your car's symptoms — get ranked causes, urgency & repair costs.",
+    desc: "Describe your car's symptoms — see possible causes and questions for your mechanic.",
     to: "/symptom-checker",
     accent: "bg-rose-600",
   },

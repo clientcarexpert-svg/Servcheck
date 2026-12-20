@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, Phone, MapPin, BookOpen, ExternalLink, ShieldCheck, Star, Send, Loader2 } from "lucide-react";
+import { Search, Phone, MapPin, BookOpen, ExternalLink, ShieldCheck, Star, Send } from "lucide-react";
 import moment from "moment";
 import QuoteRequestModal from "../components/QuoteRequestModal";
 
@@ -338,7 +338,7 @@ export default function MechanicDirectory() {
                         <h3 className="font-heading font-bold text-base leading-tight">{m.business_name}</h3>
                         {m.subscription_tier === "featured" && (
                           <span className="text-[11px] bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
-                            <Star className="h-2.5 w-2.5" /> Featured
+                            <Star className="h-2.5 w-2.5" /> Paid placement
                           </span>
                         )}
                         <span className="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Send, Loader2, Car, Wrench, MapPin, ChevronLeft, MessageSquare, CalendarDays } from "lucide-react";
+import { Send, Loader2, Wrench, MapPin, ChevronLeft, MessageSquare, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import BookingSlotPicker from "./BookingSlotPicker";

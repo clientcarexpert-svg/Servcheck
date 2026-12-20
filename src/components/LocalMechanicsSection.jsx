@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { MapPin, Wrench, X, Send, Loader2, Star } from "lucide-react";
+import { MapPin, X, Send, Loader2, Star } from "lucide-react";
 
 // Featured mechanics are listed first, then nearest
 const featuredThenNearest = (a, b) => {
@@ -113,17 +113,19 @@ export default function LocalMechanicsSection({ quoteData }) {
   };
 
   const handleSend = async () => {
-    if (!selectedMechanic) return;
+    if (!selectedMechanic || sending) return;
+    if (!window.confirm("Send your vehicle, job, suburb, quote and AI range to " + selectedMechanic.business_name + "? If they claim the request they will also see your name, email, phone and message. Remove private details first.")) return;
     setSending(true);
     try {
       await base44.functions.invoke("sendJobToMechanic", {
+        consent: true,
         mechanic_profile_id: selectedMechanic.id,
         quote_check_id: quoteData.id,
         extra_message: extraMessage || "",
       });
 
       setSentTo(prev => new Set([...prev, selectedMechanic.id]));
-      toast.success(`Your job has been sent to ${selectedMechanic.business_name}. They will be in touch shortly.`);
+      toast.success(`Your job has been sent to ${selectedMechanic.business_name}. A reply is not guaranteed.`);
       setSelectedMechanic(null);
       setExtraMessage("");
     } catch (err) {

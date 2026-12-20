@@ -10,9 +10,8 @@ import AdminSignupIPReview from "@/components/AdminSignupIPReview";
 import AdminHeldPosts from "@/components/AdminHeldPosts";
 import FounderOverview from "@/components/admin/FounderOverview";
 import {
-  Trash2, Users, BarChart2, MessageSquare, ShieldCheck,
-  Car, Wrench, Building2, CheckCircle, Search, RefreshCw, Mail,
-  TrendingUp, MousePointerClick, Map, Activity, ArrowUpRight, RotateCcw, AlertCircle
+  Trash2, Users, BarChart2, ShieldCheck, Wrench, CheckCircle, Search, RefreshCw, Mail,
+  TrendingUp, Map, Activity, RotateCcw, AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,12 +20,12 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
-import { format, subDays, parseISO, startOfDay } from "date-fns";
+import { format, subDays } from "date-fns";
 
 const MAIN_TABS = ["Overview", "Users & Analytics", "Data Management", "Workspace", "B2B", "Verifications", "Refunds", "Waitlist"];
 const COLORS = ["#0077cc", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
 
-function StatCard({ label, value, icon: Icon, color, sub }) {
+function StatCard({ label, value, icon: Icon, color, sub = "" }) {
   return (
     <div className="bg-card border border-border rounded-xl p-5">
       <div className={`h-9 w-9 rounded-lg flex items-center justify-center mb-3 ${color}`}>
@@ -93,6 +92,7 @@ export default function Admin() {
         base44.entities.MechanicLead.list("-created_date", 500),
         base44.entities.QuoteRequest.list("-created_date", 500),
       ]);
+      if (results.some(r=>r.status==="rejected")) toast.error("Some dashboard data is unavailable. Counts may be incomplete.");
       const get = (i) => {
         const r = results[i];
         if (r.status === "fulfilled") return r.value;
@@ -285,19 +285,7 @@ export default function Admin() {
                           </td>
                           <td className="px-4 py-3 text-muted-foreground text-xs">{u.created_date ? format(new Date(u.created_date), "dd MMM yyyy") : "—"}</td>
                           <td className="px-4 py-3">
-                            {u.role !== "admin" ? (
-                              <Button size="sm" variant="outline" className="h-7 text-xs px-2" onClick={async () => {
-                                await base44.entities.User.update(u.id, { role: "admin" });
-                                setUsers(users.map(x => x.id === u.id ? { ...x, role: "admin" } : x));
-                                toast.success(`${u.full_name} promoted to admin.`);
-                              }}>Make Admin</Button>
-                            ) : u.email !== currentUser.email ? (
-                              <Button size="sm" variant="outline" className="h-7 text-xs px-2 text-destructive border-destructive/30" onClick={async () => {
-                                await base44.entities.User.update(u.id, { role: "user" });
-                                setUsers(users.map(x => x.id === u.id ? { ...x, role: "user" } : x));
-                                toast.success(`${u.full_name} demoted.`);
-                              }}>Remove Admin</Button>
-                            ) : null}
+                            Managed by the account owner
                           </td>
                         </tr>
                       ))}
@@ -709,31 +697,13 @@ export default function Admin() {
           {/* ── REFUNDS ── */}
           {mainTab === "Refunds" && (() => {
             const purchaseTxs = filter(creditTransactions.filter(t => t.action === "purchase" && t.stripe_payment_intent_id), ["user_email", "stripe_payment_intent_id", "stripe_session_id"]);
-            const handleRefund = async (tx) => {
-              const reason = refundReason[tx.id] || "Admin-initiated refund";
-              setRefundingId(tx.id);
-              try {
-                const res = await base44.functions.invoke("stripeRefund", { transaction_id: tx.id, reason });
-                if (res.data?.success) {
-                  toast.success(`Refunded $${res.data.amount_refunded_aud} — Stripe ID: ${res.data.refund_id}`);
-                  setCreditTransactions(prev => prev.map(t => t.id === tx.id ? { ...t, stripe_refund_id: res.data.refund_id } : t));
-                } else {
-                  toast.error(res.data?.error || "Refund failed");
-                }
-              } catch (err) {
-                toast.error(err.message || "Refund failed");
-              } finally {
-                setRefundingId(null);
-              }
-            };
-
             return (
               <div className="space-y-6">
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
                   <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-amber-900 text-sm">Stripe Refunds</p>
-                    <p className="text-xs text-amber-700 mt-0.5">Only purchases made after the payment intent tracking update will appear here. Older purchases must be refunded manually via the Stripe dashboard.</p>
+                    <p className="text-xs text-amber-700">Only tracked purchases appear here. Confirm the amount, currency and refund status in Stripe before acting. Reconcile the credit ledger separately.</p>
                   </div>
                 </div>
 
@@ -780,31 +750,14 @@ export default function Admin() {
                               {tx.stripe_refund_id ? (
                                 <span className="text-xs bg-secondary text-muted-foreground px-2 py-0.5 rounded-full">Refunded</span>
                               ) : (
-                                <Input
-                                  placeholder="Reason..."
-                                  value={refundReason[tx.id] || ""}
-                                  onChange={e => setRefundReason(prev => ({ ...prev, [tx.id]: e.target.value }))}
-                                  className="h-8 text-xs w-36 bg-secondary/50 border-0"
-                                />
+                                <span>Review in Stripe</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
                               {tx.stripe_refund_id ? (
                                 <span className="text-xs text-emerald-600 font-mono">{tx.stripe_refund_id?.slice(0, 14)}…</span>
                               ) : (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-7 text-xs px-2 text-destructive border-destructive/30 hover:bg-destructive/5 gap-1"
-                                  disabled={refundingId === tx.id}
-                                  onClick={() => handleRefund(tx)}
-                                >
-                                  {refundingId === tx.id ? (
-                                    <><span className="w-3 h-3 border-2 border-destructive/30 border-t-destructive rounded-full animate-spin" /> Refunding…</>
-                                  ) : (
-                                    <><RotateCcw className="h-3 w-3" /> Refund</>
-                                  )}
-                                </Button>
+                                <a className="text-sm underline" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Open Stripe</a>
                               )}
                             </td>
                           </tr>

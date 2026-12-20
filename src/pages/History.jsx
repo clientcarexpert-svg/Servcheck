@@ -1,3 +1,4 @@
+import { compare, labels } from '@/lib/quoteRange';
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
@@ -14,6 +15,7 @@ const VERDICT_ICONS = {
 };
 
 export default function History() {
+  const [failed, setFailed] = useState(false);
   const [checks, setChecks] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,16 +25,17 @@ export default function History() {
       setChecks(data);
       setLoading(false);
     };
-    load();
+    load().catch(() => { setLoading(false); setFailed(true); });
   }, []);
 
+  if (failed) return <p role="alert" className="p-8">Could not load history. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>;
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-8 sm:py-12">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Your Account</p>
           <h1 className="font-heading text-3xl font-black text-[#1a237e] mb-1.5 leading-tight">Quote History</h1>
-          <p className="text-slate-500 text-sm">Every analysis at a glance — verdicts, prices & savings</p>
+          <p className="text-slate-500 text-sm">Every analysis at a glance — quotes and AI estimates</p>
         </motion.div>
         <SkeletonGrid count={5} />
       </div>
@@ -44,7 +47,7 @@ export default function History() {
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
         <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Your Account</p>
         <h1 className="font-heading text-3xl font-black text-[#1a237e] mb-1.5 leading-tight">Quote History</h1>
-        <p className="text-slate-500 text-sm">Every analysis at a glance — verdicts, prices & savings</p>
+        <p className="text-slate-500 text-sm">Every analysis at a glance — quotes and AI estimates</p>
       </motion.div>
 
       <div className="mb-6">
@@ -68,7 +71,8 @@ export default function History() {
       ) : (
         <div className="space-y-3">
           {checks.map((check, i) => {
-            const v = VERDICT_ICONS[check.verdict] || VERDICT_ICONS.fair;
+            const tier = compare(check);
+            const v = VERDICT_ICONS[tier] || VERDICT_ICONS.fair;
             const Icon = v.icon;
             return (
               <motion.div
@@ -78,7 +82,7 @@ export default function History() {
                 transition={{ delay: i * 0.05 }}
               >
                 <Link
-                  to={`/results?id=${check.id}`}
+                  to={`/${check.quoted_price ? "results" : "estimate-result"}?id=${check.id}`}
                   className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-white shadow-sm hover:shadow-md hover:border-slate-200 transition-all group"
                 >
                   <div
@@ -92,14 +96,14 @@ export default function History() {
                       {check.service_type}
                     </p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Quoted ${check.quoted_price?.toLocaleString()} ·{" "}
+                      {check.quoted_price ? "$" + check.quoted_price.toLocaleString() : "Estimate"} ·{" "}
                       {check.state} ·{" "}
                       {moment(check.created_date).fromNow()}
                     </p>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${v.bg} ${v.color}`}>
-                      {check.verdict}
+                      {labels[tier] || "Estimate"}
                     </span>
                   </div>
                 </Link>
