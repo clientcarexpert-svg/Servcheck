@@ -201,6 +201,17 @@ Deno.serve(async (req) => {
       const text = allText(result);
       if (!response_json_schema) return text;
       const parsed = parseJson(text);
+      // Bind benchmark citations to actual tool output, including on a search retry.
+      if (response_json_schema?.properties?.australian_benchmark && parsed && typeof parsed === 'object') {
+        const urls: string[] = [];
+        for (const block of result.content ?? []) {
+          if (block.type !== 'web_search_tool_result' || !Array.isArray(block.content)) continue;
+          for (const hit of block.content) {
+            if (hit.type === 'web_search_result' && typeof hit.url === 'string') urls.push(hit.url);
+          }
+        }
+        return { ...parsed, retrieved_urls: urls.slice(0, 60) };
+      }
       return hasFiles ? scrubPII(parsed) : parsed;
     };
 

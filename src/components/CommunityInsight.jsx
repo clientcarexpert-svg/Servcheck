@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 const norm = s => String(s || "").trim().toLowerCase();
+/** @param {{serviceType:string,carMake:string,carModel:string,state:string,suburb?:string}} props */
 export default function CommunityInsight({ serviceType, carMake, carModel, state }) {
   const [report, setReport] = useState(null);
   useEffect(() => {

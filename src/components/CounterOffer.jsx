@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export default function CounterOffer({ amount, reasoning, originalPrice, priceAverage }) {
-  if (!amount && !priceAverage) return null;
-
-  const counterAmount = priceAverage ? Math.round(priceAverage * 0.88) : amount;
-  const savings = originalPrice - counterAmount;
-  const script = `"I've done some research and the typical price for this job is around $${counterAmount.toLocaleString()}. I'd be happy to go ahead at that price."`;
+  // Older records may contain the legacy 88% fallback, without any evidence.
+  if (!amount || !reasoning || amount >= originalPrice || !priceAverage) return null;
+  const counterAmount = Number(amount);
+  const savings = Math.round((originalPrice - counterAmount) * 100) / 100;
+  const script = `"Could you do the same work for $${counterAmount.toLocaleString("en-AU")} including GST, with the same parts and warranty? If not, could you explain the difference?"`;
 
   const copyScript = () => {
     navigator.clipboard.writeText(script);

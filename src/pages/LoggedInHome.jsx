@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, History, Users, MapPin, Wrench, Car, ChevronRight, Shield, Gift, BarChart2, ArrowRight, Tag, Loader2, CheckCircle2, Stethoscope } from "lucide-react";
+import { BookOpen, History, Users, MapPin, Wrench, Car, ChevronRight, Shield, BarChart2, Tag, Loader2, Stethoscope } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";

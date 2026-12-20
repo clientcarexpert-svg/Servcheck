@@ -31,7 +31,7 @@ export default function QuoteScanner({ onExtracted = undefined, onPartialData = 
           car_year: { type: "string", description: "Vehicle year" },
           service_type: { type: "string", description: "Primary service type" },
           total_quoted: { type: "number", description: "Total quoted price in AUD" },
-          gst_included: { type: "boolean", description: "Whether GST is included in the total" },
+          gst_included: { type: "boolean", description: "True only if the document explicitly confirms GST-inclusive line amounts and total. Omit when unsure." },
           line_items: {
             type: "array",
             items: {
@@ -41,7 +41,7 @@ export default function QuoteScanner({ onExtracted = undefined, onPartialData = 
                 quoted_price: { type: "number" }
               }
             },
-            description: "Individual line items from the quote"
+            description: "All work lines, including labour, quantities, parts grade and part numbers. Description must omit prices and personal information. quoted_price is the extended line amount, never unit price. Exclude subtotals, GST summary and grand total. Leave unknown amounts null."
           }
         }
       }
@@ -77,7 +77,7 @@ export default function QuoteScanner({ onExtracted = undefined, onPartialData = 
     if (!file) return;
     e.target.value = "";
     setLoading(true);
-    setResult(null);
+    onExtracted?.(null); setResult(null);
     setDamageData(null);
     try {
       if (!["image/jpeg","image/png","application/pdf"].includes(file.type) || !file.size || file.size > 5242880) {
@@ -162,7 +162,7 @@ export default function QuoteScanner({ onExtracted = undefined, onPartialData = 
               <strong>{item.quoted_price ? "$"+item.quoted_price.toLocaleString("en-AU") : "Check"}</strong>
             </div>)}
             <div className="flex gap-2 pt-1">
-              <button type="button" onClick={() => { setResult(null); setExpanded(false); }} className="flex-1 flex items-center justify-center gap-2 h-9 rounded-lg border border-border text-sm text-muted-foreground hover:bg-secondary transition-colors">
+              <button type="button" onClick={() => { onExtracted?.(null); setResult(null); setExpanded(false); }} className="flex-1 flex items-center justify-center gap-2 h-9 rounded-lg border border-border text-sm text-muted-foreground hover:bg-secondary transition-colors">
                 <X className="h-3.5 w-3.5" /> Clear
               </button>
               <button type="button" onClick={() => fileRef.current?.click()} className="flex-1 flex items-center justify-center gap-2 h-9 rounded-lg bg-accent text-white text-sm font-semibold hover:bg-accent/90 transition-colors">
