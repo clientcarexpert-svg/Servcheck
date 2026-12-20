@@ -4,6 +4,7 @@ import SubscriptionModal from "@/components/SubscriptionModal";
 import PremiumGate from "@/components/PremiumGate";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { Loader2 } from "lucide-react";
 import CarAnalysisLoader from "@/components/CarAnalysisLoader";
 import BuyCarForm from "@/components/BuyCar/BuyCarForm";
 import BuyCarResult from "@/components/BuyCar/BuyCarResult";
@@ -18,7 +19,7 @@ export default function BuyCar() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [showPaywall, setShowPaywall] = useState(false);
-  const [form, setForm] = useState(/** @type {{ car_make?: string, car_model?: string, car_year?: string | number }} */ ({}));
+  const [form, setForm] = useState({});
 
   const handleFormSubmit = async (formData) => {
     setLoading(true);

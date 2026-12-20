@@ -58,7 +58,7 @@ export default function Marketplace() {
   const cameraInputRef = useRef(null);
 
   const [form, setForm] = useState({
-    _customMake: "", _customSuburb: "", car_make: "", car_model: "", car_year: "",
+    car_make: "", car_model: "", car_year: "",
     odometer: "", asking_price: "",
     state: "", suburb: "",
     transmission: "", service_history: "", rego_expiry: "",
@@ -195,7 +195,7 @@ DO NOT rely on the condition stated by the seller. Assess the vehicle's fair mar
 
       await base44.entities.CarListing.create(listingData);
       toast.success("Car listed successfully!");
-      setForm({ _customMake: "", _customSuburb: "", car_make: "", car_model: "", car_year: "", odometer: "", asking_price: "", state: "", suburb: "", transmission: "", service_history: "", rego_expiry: "", condition: "", description: "" });
+      setForm({ car_make: "", car_model: "", car_year: "", odometer: "", asking_price: "", state: "", suburb: "", transmission: "", service_history: "", rego_expiry: "", condition: "", description: "" });
       setPhotos([]);
       setAiValuation(null);
       setUseValuation(false);

@@ -16,12 +16,9 @@ export default function NoCoveragePanel({ suburb, state }) {
   // Check if user already joined the waitlist for this suburb
   useEffect(() => {
     if (!user || !suburb) return;
-    let current = true;
-    setJoined(false);
-    base44.entities.SuburbWaitlist.filter({ suburb, state, user_email:user.email }).then((rows) => {
-      if (current && rows.length > 0) setJoined(true);
-    }).catch(()=>{});
-    return () => { current = false; };
+    base44.entities.SuburbWaitlist.filter({ suburb, state }).then((rows) => {
+      if (rows.length > 0) setJoined(true);
+    });
   }, [user, suburb, state]);
 
   const joinWaitlist = async () => {
@@ -33,9 +30,7 @@ export default function NoCoveragePanel({ suburb, state }) {
         user_email: user.email,
       });
       setJoined(true);
-      toast.success("Your interest has been recorded.");
-    } catch {
-      toast.error("Unable to join right now. Please try again later.");
+      toast.success("You're on the waitlist — we'll let you know!");
     } finally {
       setJoining(false);
     }
@@ -53,10 +48,10 @@ export default function NoCoveragePanel({ suburb, state }) {
         </div>
         <div>
           <p className="font-heading font-bold text-sm text-slate-900">
-            No matching workshop confirmed in this suburb
+            No local mechanics here yet — join the waitlist and we'll notify you
           </p>
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-            Ask your current mechanic for an itemised breakdown. Join the waitlist to register your email and area for a coverage update.
+            We're growing our network in {suburb ? `${suburb}, ` : ""}{state}. In the meantime, use this report as leverage — show it to your mechanic and negotiate using the fair price range and counter-offer above.
           </p>
         </div>
       </div>

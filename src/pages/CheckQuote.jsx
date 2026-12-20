@@ -22,8 +22,8 @@ export default function CheckQuote() {
   return (
     <>
       <SEOHead
-        title="Check If Your Mechanic Quote Is Fair — AI Estimate | ServCheck"
-        description="Compare your quote with an Australian AI estimate. Sign in to analyse using five credits."
+        title="Check If Your Mechanic Quote Is Fair — Free Tool | ServCheck"
+        description="Paste your mechanic quote and get an instant fairness analysis. Free for Australian car owners. No signup needed."
         path="/check-quote"
         schema={CHECKQUOTE_SCHEMA}
       />

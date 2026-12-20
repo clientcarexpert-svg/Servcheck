@@ -1,21 +1,22 @@
-import QuoteOutcome from "../components/QuoteOutcome";
-import { validRange, labels } from '@/lib/quoteRange';
 import { useState, useEffect } from "react";
 import SEOHead from "../components/SEOHead";
 import { Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import VerdictCard, { getTier } from "../components/VerdictCard";
+import VerdictCard, { getTier, consistentMeterScore } from "../components/VerdictCard";
 import PriceBreakdown from "../components/PriceBreakdown";
-import CompareScope from "../components/CompareScope";
+import CounterOffer from "../components/CounterOffer";
+import BullshitMeter from "../components/BullshitMeter";
 import MechanicQuestions from "../components/MechanicQuestions";
+import ACLWarning from "../components/ACLWarning";
+import ServiceNecessity from "../components/ServiceNecessity";
 import CommunityInsight from "../components/CommunityInsight";
-import { ArrowLeft, Car, Share2, MapPin, Globe, MessageSquare } from "lucide-react";
+import { ArrowLeft, Car, Share2, MapPin, ShieldAlert, Globe, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import EstimateLoader from "../components/EstimateLoader";
 import NoCoveragePanel from "../components/NoCoveragePanel";
-
+import WhatCanISkip from "../components/WhatCanISkip";
 import SubtleDisclaimer from "../components/SubtleDisclaimer";
 import HomescreenBonusPrompt from "../components/HomescreenBonusPrompt";
 
@@ -33,51 +34,43 @@ export default function Results() {
   const id = urlParams.get("id");
 
   useEffect(() => {
-    let current = true;
-    setData(null);
-    setPosted(false);
-    setActiveLead(null);
-    setRoutingNote("");
-    setHasCoverage(null);
-    if (!id) { setLoading(false); return; }
-    setLoading(true);
+    if (!id) return;
     const load = async () => {
       const results = await base44.entities.QuoteCheck.filter({ id });
-      if (!current) return;
       if (results.length > 0) {
         setData(results[0]);
+        // Check mechanic coverage for the user's area
         const quote = results[0];
-        setHasCoverage(null);
-        if (quote.state && quote.suburb) {
-          base44.functions.invoke("getPublicMechanics", {state:quote.state}).then(({data}) => {
-            if (current && Array.isArray(data?.mechanics)) setHasCoverage(data.mechanics.some(m =>
-              m.accepting_bookings !== false && m.suburb?.trim().toLowerCase() === quote.suburb.trim().toLowerCase()));
-          }).catch(() => { if (current) setHasCoverage(null); });
+        if (quote.state) {
+          base44.functions.invoke("checkMechanicCoverage", {
+            suburb: quote.suburb || "",
+            state: quote.state,
+          }).then(res => {
+            setHasCoverage(res.data?.has_coverage === true);
+          }).catch(() => setHasCoverage(false));
+        } else {
+          setHasCoverage(false);
         }
         // Check if there's already an active lead for this quote
         base44.entities.MechanicLead.filter({ quote_check_id: results[0].id }).then(leads => {
-          if (!current) return;
-          const active = leads.find(l => !l.target_mechanic_id && l.sharing_confirmed_at && l.status === 'available' && l.available_until && new Date(l.available_until) > new Date());
+          const active = leads.find(l => l.status === 'available' && l.available_until && new Date(l.available_until) > new Date());
           if (active) {
             setActiveLead(active);
             setPosted(true);
             setRoutingNote(active.is_major_service
               ? "This is a major/complex job, so your request has been sent to workshop mechanics only."
-              : "Eligible workshops and mobile mechanics can view this request."
+              : "Your request has been sent to both workshop mechanics and mobile mechanics in your area."
             );
           }
         }).catch(() => {});
       }
       setLoading(false);
     };
-    load().catch(() => {
-      if (current) { setLoading(false); toast.error("Could not load this result. Please retry from History."); }
-    });
-    return () => { current = false; };
+    load();
   }, [id]);
 
   const handleShare = () => {
-    const text = `I just checked a mechanic quote on ServCheck:\n${data.car_year} ${data.car_make} ${data.car_model} — ${data.service_type}\nQuoted: $${data.quoted_price} | Verdict: ${labels[getTier(data)]}\nAI estimate: $${data.price_low}-$${data.price_high}`;
+    const text = `I just checked a mechanic quote on ServCheck:\n${data.car_year} ${data.car_make} ${data.car_model} — ${data.service_type}\nQuoted: $${data.quoted_price} | Verdict: ${data.verdict?.toUpperCase()}\nFair range: $${data.price_low}-$${data.price_high}`;
     if (navigator.share) {
       navigator.share({ text });
     } else {
@@ -88,18 +81,17 @@ export default function Results() {
 
   const handlePostPublicly = async () => {
     if (posting || posted) return;
-    if (!window.confirm("Share this job with eligible ServCheck mechanics in your state? They can see your vehicle, service, suburb, quote and estimate. The mechanic who claims it can see your name, email, phone and quote notes. Remove private details first. Paid members may get early access. A reply is not guaranteed.")) return;
     setPosting(true);
     try {
-      const res = await base44.functions.invoke("broadcastMechanicLeads", { id: data.id, consent: true });
+      const res = await base44.functions.invoke("broadcastMechanicLeads", { ...data, id: data.id });
       setPosted(true);
       const isMajor = res?.data?.is_major_service;
       if (isMajor) {
-        setRoutingNote("ServCheck routes this job to workshops only.");
-        toast.success("Request posted for workshops.");
+        setRoutingNote("This is a major/complex job, so your request has been sent to workshop mechanics only — mobile mechanics are not equipped for this type of work.");
+        toast.success("Sent to local workshops!");
       } else {
-        setRoutingNote("Eligible workshops and mobile mechanics can view this request.");
-        toast.success("Request posted. A response is not guaranteed.");
+        setRoutingNote("Your request has been sent to both workshop mechanics and mobile mechanics in your area.");
+        toast.success("Sent to local mechanics!");
       }
     } catch {
       toast.error("Failed to send. Please try again.");
@@ -124,7 +116,7 @@ export default function Results() {
     );
   }
 
-  if (!data || !validRange(data)) {
+  if (!data) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <p className="text-muted-foreground">Quote not found.</p>
@@ -133,10 +125,15 @@ export default function Results() {
     );
   }
 
+  const isTooChimp = data.verdict === 'too_cheap' ||
+    (data.quoted_price && data.price_low && data.price_low > 0 &&
+      (data.quoted_price / data.price_low) < 0.80);
+
   const tier = getTier(data);
-  if (!tier) return <Link to="/history">Quote amount unavailable. Return to history</Link>;
-  const isOverpriced = tier === 'ripoff';
-  const isHigh = isOverpriced || tier === 'high';
+  const isOverpriced = tier ? tier === 'ripoff' : data.verdict === 'ripoff';
+  const isHigh = tier
+    ? (tier === 'high' || tier === 'ripoff')
+    : (data.verdict === 'high' || data.verdict === 'ripoff');
 
   return (
     <div className="w-full py-8 sm:py-12">
@@ -185,8 +182,8 @@ export default function Results() {
       {/* Results */}
       <div className="space-y-6">
         <VerdictCard data={data} />
-        <CompareScope key={data.id} quote={data} />
 
+        <BullshitMeter score={consistentMeterScore(data)} reasoning={data.bs_meter_reasoning} />
 
         {/* ACTION BUTTONS — overpriced/high quotes */}
         {isHigh && hasCoverage === true && (
@@ -197,16 +194,16 @@ export default function Results() {
             className="space-y-3"
           >
             <div className="rounded-2xl border-2 border-red-400 bg-red-50 p-5">
-              <p className="font-heading font-bold text-sm mb-1 text-red-900">Above the AI range? Ask for a second opinion</p>
-              <p className="text-xs text-red-700 mb-3">Check the sharing details before posting. A response or lower price is not guaranteed.</p>
+              <p className="font-heading font-bold text-sm mb-1 text-red-900">Your quote appears above market rate — request a second opinion</p>
+              <p className="text-xs text-red-700 mb-3">Send your request to local mechanics so they can provide a competitive alternative quote.</p>
               <Button
                 onClick={handlePostPublicly}
                 disabled={posting || posted}
                 className={`gap-2 w-full ${posted ? "bg-emerald-600 hover:bg-emerald-600 text-white" : "bg-red-600 hover:bg-red-700 text-white"}`}
               >
                 {posting ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Sending...</> :
-                 posted ? "✅ Request posted" :
-                 <><Globe className="h-4 w-4" /> Request another quote</>}
+                 posted ? "✅ Sent to Local Mechanics" :
+                 <><Globe className="h-4 w-4" /> Send to Local Mechanics for a Better Quote</>}
                 </Button>
                 {posted && routingNote && (
                 <p className="text-xs text-red-700 bg-red-100 rounded-xl px-3 py-2 mt-1 leading-relaxed">ℹ️ {routingNote}</p>
@@ -248,12 +245,53 @@ export default function Results() {
           <NoCoveragePanel suburb={data.suburb} state={data.state} />
         )}
 
+        {isTooChimp && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="rounded-2xl border-2 border-orange-400 bg-orange-50 p-5"
+          >
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 text-orange-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-heading font-bold text-orange-900 text-sm mb-1">Parts Quality Warning</p>
+                <p className="text-sm text-orange-800 leading-relaxed">
+                  This quote is well below market rate for a <strong>{data.car_make}</strong>. They are likely using cheap, non-OEM parts or budget tyres. <strong>Do not approve this work until you ask the mechanic for the exact brand name of the parts they are installing.</strong>
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+
+
+        {/* Fair quote message */}
+        {!isHigh && data.verdict && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-xs text-center text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"
+          >
+            ✅ Your quote looks fair. {hasCoverage === true ? "You can still compare prices below." : "No action needed."}
+          </motion.p>
+        )}
+
         <CommunityInsight
           serviceType={data.service_type}
           carMake={data.car_make}
           carModel={data.car_model}
           state={data.state}
+          suburb={data.suburb}
         />
+
+        {data.acl_warning && (
+          <ACLWarning warning={data.acl_warning} text={data.acl_warning_text} />
+        )}
+
+        {data.service_necessary_reasoning && (
+          <ServiceNecessity necessary={data.service_necessary} reasoning={data.service_necessary_reasoning} />
+        )}
 
         {data.summary && (
           <motion.div
@@ -302,6 +340,17 @@ export default function Results() {
 
         <PriceBreakdown items={data.whats_included} />
 
+        <WhatCanISkip quote={data} />
+
+        {data.verdict !== "fair" && (
+          <CounterOffer
+            amount={data.counter_offer}
+            reasoning={data.counter_offer_reasoning}
+            originalPrice={data.quoted_price}
+            priceAverage={data.price_average}
+          />
+        )}
+
         <MechanicQuestions questions={data.mechanic_questions} />
 
         {/* ACTION BUTTONS — fair quotes (only if coverage exists) */}
@@ -313,15 +362,15 @@ export default function Results() {
             className="rounded-2xl border-2 border-accent/40 bg-accent/5 p-5"
           >
             <p className="font-heading font-bold text-sm mb-1">Would you like to compare prices?</p>
-            <p className="text-xs text-muted-foreground mb-3">Check the sharing details before posting. A response or lower price is not guaranteed.</p>
+            <p className="text-xs text-muted-foreground mb-3">Send your request to local mechanics so they can provide a competitive alternative quote.</p>
             <Button
               onClick={handlePostPublicly}
               disabled={posting || posted}
               className={`gap-2 w-full ${posted ? "bg-emerald-600 hover:bg-emerald-600 text-white" : "bg-accent text-accent-foreground hover:bg-accent/90"}`}
             >
               {posting ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Sending...</> :
-               posted ? "✅ Request posted" :
-               <><Globe className="h-4 w-4" /> Request another quote</>}
+               posted ? "✅ Sent to Local Mechanics" :
+               <><Globe className="h-4 w-4" /> Send to Local Mechanics for a Better Quote</>}
             </Button>
             {posted && routingNote && (
               <p className="text-xs text-muted-foreground bg-secondary rounded-xl px-3 py-2 mt-1 leading-relaxed">ℹ️ {routingNote}</p>
@@ -367,7 +416,6 @@ export default function Results() {
           <NoCoveragePanel suburb={data.suburb} state={data.state} />
         )}
 
-        <QuoteOutcome key={data.id} id={data.id} />
         {/* Thumbs feedback */}
         <motion.div
           initial={{ opacity: 0 }}

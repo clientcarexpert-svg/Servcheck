@@ -1,11 +1,11 @@
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import { useState, useEffect } from "react";
-import { Lock } from "lucide-react";
+import { AlertCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
-export default function MultiVehicleGate({ children, onPassed = undefined }) {
+export default function MultiVehicleGate({ children, onPassed }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [carCount, setCarCount] = useState(0);

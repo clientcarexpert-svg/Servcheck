@@ -92,7 +92,6 @@ export default function MobileDiagnosticRequest() {
     form.problem_description.trim().length >= 5 && form.state && form.suburb;
 
   const handleSubmit = async () => {
-    if (!window.confirm("Post your vehicle, suburb and description for eligible mechanics in your state? Remove personal and contact details first. You may receive offers.")) return;
     setSubmitting(true);
     try {
       const request = await base44.entities.DiagnosticRequest.create({
@@ -137,12 +136,12 @@ export default function MobileDiagnosticRequest() {
           <div className="h-20 w-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-5">
             <CheckCircle2 className="h-10 w-10 text-emerald-600" />
           </div>
-          <h2 className="font-heading font-black text-2xl text-[#1a237e] mb-2">Request posted</h2>
+          <h2 className="font-heading font-black text-2xl text-[#1a237e] mb-2">Request Sent!</h2>
           <p className="text-slate-500 text-sm leading-relaxed mb-2">
-            <strong>{notifiedCount} mobile mechanic{notifiedCount !== 1 ? "s" : ""}</strong> in {form.state} notified through ServCheck.
+            <strong>{notifiedCount} mobile mechanic{notifiedCount !== 1 ? "s" : ""}</strong> in {form.suburb}, {form.state} have been notified.
           </p>
           <p className="text-slate-400 text-xs mb-8">
-            Replies are optional. Ask whether an offer covers diagnosis only or includes repairs.
+            They'll each submit a flat fee offer — for diagnosis only, or to fix the problem. You choose who to go with.
           </p>
           <div className="bg-slate-50 rounded-2xl p-4 text-left mb-6">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Your Request</p>
@@ -175,7 +174,7 @@ export default function MobileDiagnosticRequest() {
           </div>
         </div>
         <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 text-xs text-blue-700 leading-relaxed">
-          <strong>How it works:</strong> Eligible mechanics in your state can see your request and may submit a flat fee — either for a diagnosis visit, or to fix the problem. You pick the best offer.
+          <strong>How it works:</strong> Nearby mobile mechanics get notified instantly and each submit a flat fee — either for a diagnosis visit, or to fix the problem. You pick the best offer.
         </div>
       </motion.div>
 

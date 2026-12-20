@@ -1,5 +1,5 @@
 import { useAuth } from "@/lib/AuthContext";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 /**
  * RoleGuard — enforces role-based access at the route level.
@@ -17,12 +17,11 @@ export function getHomeForRole(role) {
 export default function RoleGuard({ allowed, children }) {
   const { user, isLoadingAuth } = useAuth();
 
-  const location = useLocation();
   if (isLoadingAuth) return null;
   // Guests (not logged in) get sent to home where they can sign up
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  if (!user) return <Navigate to="/" replace />;
 
-  const role = user.role;
+  const role = user.role || "user";
 
   // Admins bypass all restrictions
   if (role === "admin") return children;

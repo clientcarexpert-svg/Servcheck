@@ -25,7 +25,7 @@ export default function InstallAppPrompt() {
     setVisible(true);
 
     return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleYes = async () => {
     if (deferredPrompt) {

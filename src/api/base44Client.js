@@ -28,6 +28,12 @@ const supabase = createClient(
 
 export { supabase };
 
+// Alias: some app code calls supabase.auth.onAuthChange
+supabase.auth.onAuthChange = (callback) => {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session));
+  return () => data.subscription.unsubscribe();
+};
+
 // ---------------------------------------------------------------------------
 // Entity name -> table name (snake_case, pluralised to match schema.sql)
 // ---------------------------------------------------------------------------
@@ -150,8 +156,7 @@ const auth = {
     if (error || !user) throw new Error('Not authenticated');
     const { data: profile } = await supabase
       .from('profiles').select('*').eq('id', user.id).single();
-    if (!profile) throw new Error('Could not load account profile');
-    return { ...profile, id: user.id, email: user.email };
+    return { id: user.id, email: user.email, ...profile };
   },
   async updateMe(fields) {
     const { data: { user } } = await supabase.auth.getUser();
@@ -232,9 +237,7 @@ const functions = {
 // ---------------------------------------------------------------------------
 const uploadTo = async (file) => {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Sign in before uploading.');
-  const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' })[file.type] || file.name.split('.').pop().replace(/[^a-z0-9]/gi, '').slice(-8);
-  const safe = crypto.randomUUID() + '.' + ext;
+  const safe = file.name.replace(/[^\w.\-]/g, '_');
   const path = `${user?.id || 'anon'}/${Date.now()}-${safe}`;
   const { error } = await supabase.storage.from('uploads').upload(path, file);
   if (error) throw error;
@@ -247,7 +250,6 @@ const Core = {
     const path = await uploadTo(file);
     const { data: signed } = await supabase.storage
       .from('uploads').createSignedUrl(path, 3600);
-    if (!signed?.signedUrl) throw new Error('Could not prepare file for analysis');
     return { file_url: signed?.signedUrl, file_uri: path, storage_path: path };
   },
 
@@ -258,7 +260,7 @@ const Core = {
     return { file_uri: path, storage_path: path };
   },
 
-  async InvokeLLM({ prompt, response_json_schema = undefined, add_context_from_internet = false, file_urls = [], model = undefined }) {
+  async InvokeLLM({ prompt, response_json_schema, add_context_from_internet, file_urls, model }) {
     // Files are never sent from the browser. The backend downloads the user's own uploaded
     // files from private storage using the storage path found inside the signed URL.
     const storage_paths = (file_urls || [])
@@ -276,7 +278,7 @@ const Core = {
     return data;
   },
 
-  async ExtractDataFromUploadedFile({ file_url = undefined, file_uri = undefined, storage_path = undefined, json_schema }) {
+  async ExtractDataFromUploadedFile({ file_url, file_uri, storage_path, json_schema }) {
     const path = storage_path || file_uri;
     const { data, error } = await supabase.functions.invoke('invoke-llm', {
       body: { mode: 'extract', storage_path: path, file_url, json_schema },

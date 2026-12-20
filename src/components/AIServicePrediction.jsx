@@ -20,12 +20,12 @@ const URGENCY_LABELS = {
 function estimateKmPerYear(entries) {
   const dated = entries
     .filter(e => e.odometer && e.service_date)
-    .sort((a, b) => new Date(a.service_date).getTime() - new Date(b.service_date).getTime());
+    .sort((a, b) => new Date(a.service_date) - new Date(b.service_date));
   if (dated.length >= 2) {
     const first = dated[0];
     const last = dated[dated.length - 1];
     const kmDiff = last.odometer - first.odometer;
-    const years = (new Date(last.service_date).getTime() - new Date(first.service_date).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+    const years = (new Date(last.service_date) - new Date(first.service_date)) / (365.25 * 24 * 60 * 60 * 1000);
     if (kmDiff > 0 && years > 0.25) return Math.round(kmDiff / years);
   }
   return 13000; // Australian average

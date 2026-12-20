@@ -1,4 +1,3 @@
-import { complete, validABN } from '../../supabase/functions/_shared/access.js';
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
@@ -7,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Wrench, Car, CheckCircle, Upload, Shield } from "lucide-react";
+import { Loader2, Wrench, Car, CheckCircle, ArrowLeft, Upload, Shield, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import SEOHead from "../components/SEOHead";
@@ -34,7 +33,6 @@ export default function MechanicSignup() {
     phone: "",
     address: "",
     suburb: "",
-    service_radius_km: null,
     postcode: "",
     state: "",
     bio: "",
@@ -44,10 +42,9 @@ export default function MechanicSignup() {
     utility_bill_url: "",
   });
 
-  const [accepted, setAccepted] = useState(false);
   const [uploadingBill, setUploadingBill] = useState(false);
   const [customSpecialty, setCustomSpecialty] = useState("");
-  const billInputRef = useRef(/** @type {HTMLInputElement|null} */ (null));
+  const billInputRef = useRef();
 
   const update = (k, v) => setForm(p => ({ ...p, [k]: v }));
 
@@ -61,9 +58,6 @@ export default function MechanicSignup() {
   };
 
   const handleUploadBill = async (file) => {
-    if (!file || !['image/png','image/jpeg','application/pdf'].includes(file.type) || !file.size || file.size > 5242880) {
-      toast.error('Choose a PNG, JPEG or PDF up to 5 MB.'); return;
-    }
     setUploadingBill(true);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
@@ -79,18 +73,18 @@ export default function MechanicSignup() {
 
 
   const handleSubmit = async () => {
-    if (!complete(form) || !accepted || uploadingBill) { toast.error("Finish the application and review the partner terms."); return; }
+    if (form.mechanic_type === "workshop" && !form.utility_bill_url) { toast.error("Please upload a utility bill."); return; }
     setLoading(true);
     try {
       const user = await base44.auth.me();
       if (!user) { base44.auth.redirectToLogin(window.location.href); return; }
       const existing = await base44.entities.MechanicProfile.filter({ user_email: user.email });
       if (existing.length === 0) {
-        await base44.functions.invoke('createMechanicProfile', { ...form, termsAccepted: accepted });
+        await base44.functions.invoke('createMechanicProfile', { ...form });
       } else {
         await base44.functions.invoke('updateMyMechanicProfile', {
           profile_id: existing[0].id,
-          termsAccepted: accepted, updates: { ...form, verification_status: "pending" },
+          updates: { ...form, verification_status: "pending" },
         });
       }
       await base44.functions.invoke('setUserRole', { role: form.mechanic_type === 'mobile_mechanic' ? 'mobile_mechanic' : 'mechanic' });
@@ -103,11 +97,18 @@ export default function MechanicSignup() {
     }
   };
 
-  const handleStep2Next = () => {
-    if (!validABN(form.abn) || !/^\d{4}$/.test(form.postcode)) {
-      toast.error("Check your 11-digit ABN and four-digit postcode."); return;
+  const handleStep2Next = async () => {
+    setLoading(true);
+    try {
+      const user = await base44.auth.me();
+      if (!user) { base44.auth.redirectToLogin(window.location.href); return; }
+      await base44.functions.invoke('createMechanicProfile', { ...form });
+      setStep(3);
+    } catch (err) {
+      toast.error("Something went wrong: " + err.message);
+    } finally {
+      setLoading(false);
     }
-    setStep(3);
   };
 
   const isMobile = form.mechanic_type === "mobile_mechanic";
@@ -337,11 +338,11 @@ export default function MechanicSignup() {
           </div>
 
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-800 space-y-1">
-            <p className="font-bold text-emerald-900">10 free lead unlocks after approval</p>
-            <p>This is a one-time allowance. It does not reset each month. A subscription is optional and renews monthly until cancelled.</p>
+            <p className="font-bold text-emerald-900">🎉 10 free lead unlocks on signup!</p>
+            <p>Every new mechanic gets 10 free lead unlocks per month to get started. After that:</p>
             <ul className="list-disc pl-4 space-y-0.5 mt-1">
-              <li><strong>Starter — $29.99/mo:</strong> Unlimited unlocks of eligible available leads after any early-access window.</li>
-              <li><strong>Featured — $49.99/mo:</strong> Early access to eligible leads. Some quick jobs are shared immediately. Lead volume is not guaranteed.</li>
+              <li><strong>Starter — $29.99/mo:</strong> Unlimited leads (after Featured mechanics get first look in your area)</li>
+              <li><strong>Featured — $49.99/mo:</strong> 3-minute exclusive first look on every new lead before other mechanics see it</li>
             </ul>
           </div>
 
@@ -383,7 +384,7 @@ export default function MechanicSignup() {
                 <Shield className="h-7 w-7 text-primary-foreground" />
               </div>
               <h2 className="font-heading font-bold text-xl">Verify Your Credentials</h2>
-              <p className="text-sm text-muted-foreground">We review all mechanics before they appear on ServCheck. Lead access requires approval.</p>
+              <p className="text-sm text-muted-foreground">We review all mechanics before they appear on ServCheck. This typically takes up to <strong>48 hours</strong>.</p>
             </div>
 
             {stateConfig?.infoBox && (
@@ -432,10 +433,10 @@ export default function MechanicSignup() {
                 </Select>
               </div>
 
-              {(form.mechanic_type === "workshop" || isMobile) && (
+              {form.mechanic_type === "workshop" && (
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-foreground">Proof of Business Address (Utility Bill) *</Label>
-                  <p className="text-[11px] text-muted-foreground">Upload a recent utility bill for address review. Cover account numbers, barcodes and amounts. No driving licence or ID scans. JPEG, PNG or PDF up to 5 MB.</p>
+                  <p className="text-[11px] text-muted-foreground">Upload a recent electricity, gas, or water bill showing your workshop address.</p>
                   {form.utility_bill_url ? (
                     <div className="flex items-center gap-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3">
                       <CheckCircle className="h-4 w-4 text-emerald-600 flex-shrink-0" />
@@ -456,7 +457,7 @@ export default function MechanicSignup() {
                   <input
                     ref={billInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,application/pdf"
+                    accept="image/*,application/pdf"
                     className="hidden"
                     onChange={e => { if (e.target.files[0]) handleUploadBill(e.target.files[0]); }}
                   />
@@ -464,10 +465,9 @@ export default function MechanicSignup() {
               )}
             </div>
 
-            <label className="flex gap-3 text-sm items-start"><input className="mt-1" type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)}/><span>I agree to the <a className="underline" href="/partner-terms" target="_blank" rel="noopener noreferrer">partner terms</a> and have read the <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">privacy notice</a>. I authorise these credential checks.</span></label>
             <Button
               onClick={handleSubmit}
-              disabled={loading || uploadingBill || !accepted || !complete(form)}
+              disabled={loading}
               className="w-full h-12 font-heading font-bold text-sm bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg"
             >
               {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Submitting…</> : "Submit for Verification"}
@@ -485,10 +485,11 @@ export default function MechanicSignup() {
           <div>
             <h2 className="font-heading font-bold text-2xl mb-3">Application Submitted!</h2>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Thank you for registering with ServCheck. We're reviewing your information and verifying your credentials. Lead access requires approval.
+              Thank you for registering with ServCheck. We're reviewing your information and verifying your credentials. This typically takes up to <strong>48 hours</strong>.
             </p>
             <p className="text-muted-foreground text-sm mt-3 leading-relaxed">
-              Check your portal for updates. Leads stay locked until approval.</p>
+              You'll receive an email confirmation at <strong>{user?.email}</strong> once your account is approved. Until then, you can access your dashboard but won't be able to claim leads.
+            </p>
           </div>
           <Button onClick={() => navigate('/mechanic-portal')} className="bg-accent text-accent-foreground hover:bg-accent/90 font-heading font-semibold h-11">
             Go to Dashboard

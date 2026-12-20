@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
   ChevronLeft, ChevronRight, Plus, X, Car, Wrench, Phone, Mail,
-  Calendar, Clock, DollarSign, CheckCircle2, Loader2, Edit2
+  Calendar, Clock, DollarSign, MapPin, CheckCircle2, Loader2, Edit2
 } from "lucide-react";
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday, parseISO, addMonths, subMonths } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isSameMonth, isToday, parseISO, addMonths, subMonths } from "date-fns";
 import AddToCalendarButton from "./AddToCalendarButton";
 
 const STATUS_CONFIG = {
@@ -354,7 +354,7 @@ function BookingFormModal({ profile, booking, selectedDate, claimedLeads, onClos
       fuel_type: lead.fuel_type || "",
       odometer: lead.odometer || "",
       service_type: lead.service_type || "",
-      agreed_price: lead.mechanic_offer_price || "",
+      agreed_price: lead.mechanic_offer_price || lead.app_fair_price_average || "",
     }));
   };
 

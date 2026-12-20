@@ -1,7 +1,7 @@
-import { eligible } from '../../supabase/functions/_shared/access.js';
 import { useState, useEffect } from "react";
 import { Home as HomeIcon } from "lucide-react";
 import SEOHead from "../components/SEOHead";
+import MechanicVerificationPending from "../components/MechanicVerificationPending";
 import { useNavigate, useLocation } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  Wrench, Bell, LogOut, ChevronRight, Loader2, Zap, MessageSquare, Shield, Clock, CalendarCheck, SlidersHorizontal, X
+  Wrench, Bell, Star, LogOut, ChevronRight, Loader2, Zap, CheckCircle, MessageSquare, Shield, Clock, CalendarCheck, SlidersHorizontal, X
 } from "lucide-react";
 import LiveLeadsFeed from "../components/LiveLeadsFeed";
 import VerificationUploadTab from "../components/VerificationUploadTab";
@@ -19,6 +19,7 @@ import AvailabilityBookingTab from "../components/AvailabilityBookingTab";
 import LeadPreferencesSection from "../components/LeadPreferencesSection";
 import BookingCalendar from "../components/BookingCalendar";
 import { toast } from "sonner";
+import { format } from "date-fns";
 import { TrendingUp } from "lucide-react";
 
 const ALL_TABS = ["Live Leads", "My Leads", "Performance", "Bookings", "Messages", "My Profile"];
@@ -30,7 +31,7 @@ export default function MechanicPortal() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [notifications, setNotifications] = useState([]);
-  const [requestedTab, setTab] = useState("Live Leads");
+  const [tab, setTab] = useState("Live Leads");
   const [loading, setLoading] = useState(true);
   const [openQuoteRequestId, setOpenQuoteRequestId] = useState(null);
   
@@ -49,8 +50,6 @@ export default function MechanicPortal() {
 
   const loadPortal = async () => {
     setLoading(true);
-    setProfile(null);
-    setNotifications([]);
     try {
       const u = await base44.auth.me();
       if (!u) { navigate("/"); return; }
@@ -59,7 +58,6 @@ export default function MechanicPortal() {
       if (profiles.length === 0) { navigate("/mechanic-signup"); return; }
       const p = profiles[0];
       setProfile(p);
-      if (!eligible(p)) return;
       const notifs = await base44.entities.MechanicNotification.filter({ mechanic_profile_id: p.id }, "-created_date", 50);
       setNotifications(notifs);
     } catch {
@@ -82,7 +80,6 @@ export default function MechanicPortal() {
   };
 
   const handleUpgrade = async (plan) => {
-    if (!eligible(profile)) return toast.error("Complete verification before upgrading.");
     if (window.self !== window.top) {
       alert("Checkout only works from the published app, not the editor preview.");
       return;
@@ -109,9 +106,10 @@ export default function MechanicPortal() {
     return () => window.removeEventListener("mechanic-go-bookings", handler);
   }, []);
 
-  const isVerified = eligible(profile);
-  const TABS = isVerified ? ALL_TABS : ["Verification", "My Profile"];
-  const tab = TABS.includes(requestedTab) ? requestedTab : TABS[0];
+  const isVerified = profile?.verification_status === "verified";
+  const TABS = isVerified
+    ? ALL_TABS
+    : ALL_TABS.filter(t => t !== "My Profile").concat([UNVERIFIED_EXTRA_TAB, "My Profile"]);
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   if (loading) {
@@ -124,7 +122,6 @@ export default function MechanicPortal() {
 
   // No more full-page gate — all mechanics see the portal
 
-  if (!profile) return <div className="p-8 text-center">Unable to load your profile. <button className="underline" onClick={loadPortal}>Retry</button></div>;
   return (
     <div className="flex flex-col h-screen bg-background">
       <SEOHead title="Mechanic Portal" description="Your mechanic portal." path="/mechanic-portal" noindex={true} />
@@ -141,14 +138,13 @@ export default function MechanicPortal() {
               <p className="text-[10px] text-muted-foreground truncate">{profile?.subscription_tier === "featured" ? "⭐ Featured" : profile?.subscription_tier || "Free"}</p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => base44.auth.logout()} className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground">
+          <Button variant="ghost" size="sm" onClick={() => base44.auth.logout("/")} className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground">
             <LogOut className="h-4 w-4" />
           </Button>
         </div>
-        {isVerified && <p className="text-xs text-slate-600">Review due {profile.review_due_on} (Sydney). Keep all credentials current.</p>}
         {!isVerified && (
           <div className="mt-2 text-[10px] bg-amber-50 text-amber-800 px-2 py-1.5 rounded border border-amber-200">
-            {profile?.verification_status === "rejected" ? "Changes requested" : profile.verification_status === "verified" ? "Review due. Resubmit your credentials. Check ongoing billing in Settings." : "Lead access locked"}
+            ⏳ Verification in progress (~48 hours)
           </div>
         )}
       </div>
@@ -164,7 +160,7 @@ export default function MechanicPortal() {
         {/* My Leads Tab */}
         {tab === "My Leads" && profile && (
           isVerified ? (
-            <LiveLeadsFeed profile={profile} isVerified showClaimedOnly onGoVerify={() => setTab("Verification")} onClaimSuccess={() => {}} />
+            <LiveLeadsFeed profile={profile} isVerified showClaimedOnly onClaimSuccess={() => {}} />
           ) : (
             <div className="text-center py-16 space-y-3">
               <MessageSquare className="h-12 w-12 text-muted-foreground/40 mx-auto" />
@@ -350,12 +346,9 @@ function ProfileEditor({ profile, onSave }) {
   const handleSave = async () => {
     setLoading(true);
     try {
-      const {verification_status: _status, ...updates} = form;
-      const {data} = await base44.functions.invoke('updateMyMechanicProfile', { profile_id: profile.id, updates });
-      if (!data?.profile) throw new Error("No saved profile returned");
-      setForm({...data.profile});
-      onSave(data.profile);
-      toast.success(data.profile.verification_status === "pending" ? "Profile saved for review. New leads are paused." : "Profile updated!");
+      await base44.functions.invoke('updateMyMechanicProfile', { profile_id: profile.id, updates: form });
+      onSave(form);
+      toast.success("Profile updated!");
     } catch {
       toast.error("Failed to update profile.");
     } finally {
@@ -365,7 +358,6 @@ function ProfileEditor({ profile, onSave }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-600">Changing business identity, address, contact details or specialties pauses access until we review the changes. Review any subscription separately in Settings.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2 space-y-1.5">
           <Label className="text-xs font-medium text-muted-foreground">Business Name</Label>

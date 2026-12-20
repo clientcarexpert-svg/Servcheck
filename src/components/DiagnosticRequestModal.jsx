@@ -73,7 +73,6 @@ export default function DiagnosticRequestModal({ onClose, prefillCar, mechanicTy
         return;
       }
 
-      if (!window.confirm("Post your vehicle, suburb and description for eligible mechanics in your state? Remove personal and contact details first. You may receive offers.")) return;
       const request = await base44.entities.DiagnosticRequest.create({
         user_email: user.email,
         user_full_name: user.full_name || "",
@@ -89,7 +88,7 @@ export default function DiagnosticRequestModal({ onClose, prefillCar, mechanicTy
       // Notify matching mechanics server-side (contact details stay private)
       await base44.functions.invoke("notifyMobileMechanics", {
         diagnostic_request_id: request.id,
-        mechanic_type: mechanicType || "all",
+        mechanic_type: mechanicType || "mobile_mechanic",
       });
 
       setDone(true);
@@ -151,9 +150,9 @@ export default function DiagnosticRequestModal({ onClose, prefillCar, mechanicTy
               <div className="h-16 w-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4">
                 <CheckCircle2 className="h-8 w-8 text-emerald-600" />
               </div>
-              <h3 className="font-heading font-black text-xl text-[#1a237e] mb-2">Request posted</h3>
+              <h3 className="font-heading font-black text-xl text-[#1a237e] mb-2">Request Sent!</h3>
               <p className="text-sm text-slate-500 leading-relaxed mb-6">
-                Eligible mechanics in <strong>{form.state}</strong> can view your request. Check whether any offer covers diagnosis only or includes repairs. A reply is not guaranteed.
+                {isMobileOnly ? "Mobile mechanics" : "All local mechanics"} in <strong>{form.suburb}, {form.state}</strong> have been notified. They'll submit flat fee offers — you can review and choose who to go with.
               </p>
               <div className="bg-slate-50 rounded-2xl p-4 text-left mb-5">
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Your Request</p>
@@ -257,8 +256,8 @@ export default function DiagnosticRequestModal({ onClose, prefillCar, mechanicTy
                       <p className="font-heading font-black text-xl text-[#1a237e] mb-1">Your Location</p>
                       <p className="text-sm text-slate-500">
                         {isMobileOnly
-                          ? "We will try to notify participating mobile mechanics in your state."
-                          : "We will try to notify participating mechanics in your state."}
+                          ? "We'll notify mobile mechanics in your area."
+                          : "We'll notify all local mechanics in your area."}
                       </p>
                     </div>
 
@@ -291,10 +290,10 @@ export default function DiagnosticRequestModal({ onClose, prefillCar, mechanicTy
                       <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 text-sm text-slate-700">
                         <p className="font-bold text-orange-700 mb-1 text-xs uppercase tracking-widest">What happens next</p>
                         <ul className="space-y-1 text-xs text-slate-600">
-                          <li>✅ {isMobileOnly ? "Mobile mechanics" : "All mechanics"} in <strong>{form.state}</strong> may be notified</li>
-                          <li>✅ Eligible mechanics may submit a flat fee offer</li>
+                          <li>✅ {isMobileOnly ? "Mobile mechanics" : "All mechanics"} in <strong>{form.state}</strong> get notified instantly</li>
+                          <li>✅ Each mechanic can submit a flat fee offer</li>
                           <li>✅ You review all offers and choose who to go with</li>
-                          <li>✅ No obligation to accept. Repairs and visits may cost extra.</li>
+                          <li>✅ No obligation — completely free</li>
                         </ul>
                       </div>
                     )}

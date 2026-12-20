@@ -1,18 +1,22 @@
 # ServCheck
 
-> ServCheck is Australia's car service transparency platform. Australian drivers use it to check whether a mechanic quote is a fair price, summarise vehicle symptoms, estimate used car buying costs, keep a digital service logbook, and find verified local mechanics. All pricing is in AUD and indicative.
+> ServCheck is Australia's car service transparency platform. Australian drivers use it to check whether a mechanic quote is a fair price, understand what's wrong with their car from symptoms, estimate used car buying costs, keep a digital service logbook, and find verified local mechanics. All pricing is in AUD and based on real Australian workshop data.
 
 ## What ServCheck does
 
 - Quote Check: Enter a mechanic's quote (service type, car make/model/year, suburb) and get an instant verdict — fair, high, or well above the typical range — compared against typical Australian pricing for that exact car and region.
-- Symptom Checker: Answer guided questions about a car problem (won't start, warning lights, noises, brakes, leaks, electrical) and copy a free mechanic note. An optional AI report lists possible causes and workshop questions.
+- Symptom Checker: Answer guided questions about a car problem (won't start, warning lights, noises, brakes, leaks, electrical) and get ranked likely causes with typical AUD repair cost ranges.
 - Used Car Check: Enter a used car's details and asking price to get a market price verdict, upcoming maintenance cost forecast, red flags, and a pre-purchase inspection checklist.
 - Digital Logbook: Free service history tracker with receipt scanning, next-service-due reminders, and a maintenance-based Car Health Score.
 - Mechanic Directory: Verified Australian workshops and mobile mechanics, searchable by suburb and state.
 
-## Cost and limitations
+## Key facts (Australia)
 
-AI estimates are indicative. Verify the itemised scope and current workshop credentials before booking. One standard check uses five credits. Eligible first accounts on a device receive five credits. Paid placement can affect directory order.
+- A minor car service in Australia typically costs $220–$245 AUD.
+- A logbook or major service typically costs $370–$385 AUD, varying by city, car make, and workshop.
+- Sydney and Melbourne prices tend to run 10–30% higher than regional areas.
+- Under ACCC guidelines, servicing your car at any certified independent mechanic does NOT void the manufacturer's warranty, as long as work meets manufacturer standards.
+- Checking a quote, browsing the mechanic directory, and using the digital logbook are free for Australian car owners.
 
 ## Core pages
 

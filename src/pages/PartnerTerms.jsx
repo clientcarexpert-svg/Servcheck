@@ -54,7 +54,7 @@ export default function PartnerTerms() {
       {/* Body */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-        <P>These Partner Terms of Service ("Terms") are an agreement between you and <Strong>ServCheck</Strong> ("ServCheck", "we", "us", "our") and govern your use of ServCheck's lead marketplace, directory, booking and dealer tools as a mechanic, workshop, mobile mechanic or dealer ("Partner", "you"). Customers are covered by our separate Terms of Service. Our Privacy Policy applies to everyone. By creating a Partner account, you accept these Terms.</P>
+        <P>These Partner Terms of Service ("Terms") are an agreement between you and <Strong>ServCheck Pty Ltd (ACN ___ ___ ___)</Strong> ("ServCheck", "we", "us", "our") and govern your use of ServCheck's lead marketplace, directory, booking and dealer tools as a mechanic, workshop, mobile mechanic or dealer ("Partner", "you"). Customers are covered by our separate Terms of Service. Our Privacy Policy applies to everyone. By creating a Partner account, you accept these Terms.</P>
 
         <H2>0. Fairness and your rights</H2>
         <Callout>
@@ -66,11 +66,11 @@ export default function PartnerTerms() {
         <UL>
           <LI>Hold an ABN and operate a genuine automotive business in Australia.</LI>
           <LI>Hold and <Strong>maintain</Strong> every licence required for your work in your state — in NSW, the applicable licence under the Motor Dealers and Repairers Act 2014 (NSW) — and equivalents elsewhere.</LI>
-          <LI>Provide truthful verification documents and stop offering affected work immediately if your licence is suspended, cancelled or lapses. Notify us promptly.</LI>
+          <LI>Provide truthful verification documents and notify us within 14 days if your licence is suspended, cancelled or lapses.</LI>
         </UL>
 
         <H2>2. Verification</H2>
-        <P>Lead access requires a confirmed account email and a separate credential review. Access pauses when the review is due, approval is withdrawn or material business details change. A review date is an internal deadline and does not extend a licence. Check billing separately when access pauses and contact us promptly about any disputed charge. Supply current evidence for your business, qualifications, address and any job-specific permissions. Tell us immediately about changes, restrictions or expiry. Access can pause for review. Contact us to correct an error or request reconsideration. Paid placement is separate from verification and does not guarantee enquiries or bookings.</P>
+        <P>We review the documents you submit and verify a one-time passcode sent to your business email before activating marketplace features. Verification confirms only that you provided apparently valid documentation at that time. It is <Strong>not</Strong> a licence-check service, an endorsement, or a continuing warranty by us to anyone. We may re-verify periodically and suspend marketplace access if documentation cannot be confirmed. Submitting falsified documents is grounds for immediate termination and may be reported to NSW Fair Trading or the relevant regulator.</P>
 
         <H2>3. The marketplace — what we provide</H2>
         <P>ServCheck forwards Customer service requests, diagnostic requests and symptom-related enquiries (together, "Leads") to Partners matching the request's location, service type and your stated preferences. Depending on your subscription tier, you may receive, view and claim Leads, respond to diagnostic requests with offers, message Customers, take bookings, appear in the public directory, and (for workshops) purchase featured directory placement. Featured placement is clearly distinguishable from organic results and does not alter Customer ratings.</P>
@@ -80,8 +80,8 @@ export default function PartnerTerms() {
 
         <H2>4. Subscriptions, credits and billing</H2>
         <UL>
-          <LI>Partner subscriptions are billed in advance (via Stripe) at the prices shown at sign-up, with the total payable shown before confirmation, and renew automatically until cancelled. Cancel renewal at any time. Cancellation takes effect at the end of the paid period. Lead access also requires current verification.</LI>
-          <LI>The ten free lead unlocks are a one-time allowance per approved mechanic profile. Ask us to review failed delivery, duplicate charges and refund requests. Your statutory rights and remedies remain available.</LI>
+          <LI>Partner subscriptions are billed in advance (via Stripe) at the prices shown at sign-up, plus GST where applicable, and renew automatically until cancelled. Cancel anytime; access continues to the end of the paid period.</LI>
+          <LI>Lead unlocks and featured purchases are consumed on use and are non-refundable once the Lead is claimed or the feature delivered — except where required by the ACL or where we fail to deliver what you paid for.</LI>
           <LI>We may change subscription pricing with at least 30 days' notice; changes take effect at your next renewal, and you may cancel before then.</LI>
           <LI>If payment fails we will retry and notify you; marketplace access may be paused until payment resolves.</LI>
         </UL>
@@ -121,7 +121,10 @@ export default function PartnerTerms() {
 
         {/* Footer block */}
         <div className="mt-10 pt-6 border-t border-border rounded-xl bg-muted/40 px-4 py-4 space-y-1 text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground text-xs uppercase tracking-widest mb-2">ServCheck</p>
+          <p className="font-semibold text-foreground text-xs uppercase tracking-widest mb-2">ServCheck Pty Ltd</p>
+          <p>ACN: ___ ___ ___</p>
+          <p>ABN: ___ ___ ___ ___</p>
+          <p>Registered address: ____________________</p>
           <p>Contact: <a href="mailto:allenquiries@servcheck.com.au" className="text-accent underline underline-offset-2">allenquiries@servcheck.com.au</a></p>
         </div>
 

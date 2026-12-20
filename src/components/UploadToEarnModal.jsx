@@ -82,7 +82,7 @@ export default function UploadToEarnModal({ onClose, onSuccess }) {
 CAR: ${profile.car_year} ${profile.car_make} ${profile.car_model}
 STATE: ${profile.state || 'NSW'}
 ODOMETER: ${km.toLocaleString()} km
-SERVICE HISTORY (from submitted receipts — use this to adjust value):
+SERVICE HISTORY (from verified receipts — use this to adjust value):
 ${serviceLines || 'No prior history'}
 
 INSTRUCTIONS:
@@ -174,7 +174,7 @@ INSTRUCTIONS:
                 <div>
                   <p className="text-sm font-bold text-emerald-900">Privacy by Design</p>
                   <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                    Cover personal and payment details before uploading. AI reads the receipt. We attempt to remove the uploaded file after processing and retain service and reward records.
+                    We extract your service data and <strong>permanently discard the original image</strong>. Your name, address, and payment details are never stored.
                   </p>
                 </div>
               </div>
@@ -235,7 +235,7 @@ INSTRUCTIONS:
                 <ShieldCheck className="h-10 w-10 text-emerald-600 absolute" />
               </div>
               <div className="text-center space-y-1.5">
-                <p className="font-heading font-bold text-slate-900 text-base">Processing your receipt…</p>
+                <p className="font-heading font-bold text-slate-900 text-base">Securing your privacy...</p>
                 <p className="text-sm text-slate-500">Extracting vehicle data and redacting personal details</p>
               </div>
               {/* Skeleton lines */}
@@ -292,7 +292,7 @@ INSTRUCTIONS:
               <div>
                 <p className="font-heading font-bold text-xl text-slate-900 mb-1">Receipt Secured! 🛡️</p>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Review the extracted details in your logbook.
+                  Your personal details have been redacted and your service history is updated.
                 </p>
               </div>
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Building2, MapPin, Phone, MessageSquare, Copy, CheckCheck, ChevronDown, ChevronUp, X } from "lucide-react";

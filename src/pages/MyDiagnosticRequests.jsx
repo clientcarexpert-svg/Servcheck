@@ -3,7 +3,7 @@ import SEOHead from "../components/SEOHead";
 import { base44 } from "@/api/base44Client";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, CheckCircle2, Phone, ChevronRight, Loader2, Star, MapPin, Clock } from "lucide-react";
+import { Car, AlertTriangle, CheckCircle2, Phone, ChevronRight, Loader2, Star, MapPin, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 

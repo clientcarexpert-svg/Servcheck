@@ -9,7 +9,7 @@ import { base44, supabase } from '@/api/base44Client';
 // rest of the app already expects (AppOnboardingFlow, RoleGuard, etc.)
 // so nothing else needed to change.
 
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);

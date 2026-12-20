@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Calendar, Clock, CheckCircle2, PauseCircle } from "lucide-react";
+import { Calendar, Clock, AlertCircle, CheckCircle2, PauseCircle } from "lucide-react";
 import { toast } from "sonner";
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -44,14 +44,16 @@ export default function AvailabilityBookingTab({ profile, onUpdate }) {
   const saveChanges = async () => {
     setLoading(true);
     try {
-      const response = await base44.functions.invoke('updateMyMechanicProfile', {
-        profile_id: profile.id,
-        updates: { accepting_bookings: acceptingBookings, unavailable_until: unavailableUntil || null,
-          estimated_turnaround_days: turnaroundDays, available_time_slots: timeSlots }
+      const response = await base44.functions.invoke('updateMechanicAvailability', {
+        profileId: profile.id,
+        acceptingBookings,
+        unavailableUntil,
+        turnaroundDays,
+        timeSlots,
       });
 
-      if (response.data?.profile) {
-        setTimeSlots(response.data.profile.available_time_slots || timeSlots);
+      if (response.data?.success) {
+        setTimeSlots(response.data.timeSlots || timeSlots);
         setSaved(true);
         toast.success("Availability saved.");
         setTimeout(() => setSaved(false), 2000);

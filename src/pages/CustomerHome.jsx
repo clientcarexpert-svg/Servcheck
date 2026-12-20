@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
-import { ChevronRight, MapPin, BookOpen, History, Users, Shield, Wrench, Car, BarChart2, Stethoscope } from "lucide-react";
-import QuotePreview from "../components/QuotePreview";
+import { Camera, Search, ChevronRight, MapPin, BookOpen, History, Users, Shield, Wrench, Car, BarChart2, Stethoscope } from "lucide-react";
+import BullshitMeter from "../components/BullshitMeter";
 import SEOHead, { WEBSITE_SCHEMA, SOFTWARE_APP_SCHEMA, QUOTE_FAQ_SCHEMA } from "../components/SEOHead";
 import SEOFooter from "../components/SEOFooter";
+import SavingsCounter from "../components/SavingsCounter";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -18,8 +19,8 @@ const QUICK_ACTIONS = [
 
 
 const TOOLS = [
-  { icon: Wrench, title: "Check a Quote", desc: "Compare your price with an AI estimate.", to: "/check-quote", accent: "bg-[#f97316]", border: "border-[#f97316]" },
-  { icon: Stethoscope, title: "Symptom Checker", desc: "Describe the issue and prepare a free note for your mechanic.", to: "/symptom-checker", accent: "bg-rose-600", border: "border-rose-600" },
+  { icon: Wrench, title: "Check a Quote", desc: "Find out instantly if your mechanic is charging fairly.", to: "/check-quote", accent: "bg-[#f97316]", border: "border-[#f97316]" },
+  { icon: Stethoscope, title: "Symptom Checker", desc: "Describe symptoms — get ranked causes, urgency & repair costs.", to: "/symptom-checker", accent: "bg-rose-600", border: "border-rose-600" },
   { icon: Car, title: "Car Buyer Check", desc: "Estimated valuation and checklist before you commit to a purchase.", to: "/buy-car", accent: "bg-blue-600", border: "border-blue-600" },
   { icon: BarChart2, title: "Community Prices", desc: "Prices shared by other Australian drivers.", to: "/community", accent: "bg-emerald-600", border: "border-emerald-600" },
 ];
@@ -59,23 +60,33 @@ export default function CustomerHome() {
         {/* Subtle gradient glow */}
         <div className="absolute top-0 right-0 w-72 h-72 rounded-full opacity-20 pointer-events-none" style={{ background: "radial-gradient(circle, rgba(249,115,22,0.4) 0%, transparent 70%)" }} />
 
-        <div className="max-w-5xl mx-auto px-5 py-9 md:py-16 relative grid md:grid-cols-2 items-center gap-8">
-          <div>
-            <p className="text-xs uppercase font-bold tracking-widest text-orange-300 mb-4">Australian car repairs</p>
-            <h1 className="font-heading text-4xl sm:text-5xl font-black leading-tight text-white">Is your mechanic’s <span className="text-orange-400">quote fair?</span></h1>
-            <p className="my-4 text-slate-200 leading-relaxed max-w-sm">Compare your quote with an AI estimate for your car, repair and area. See what to ask before you agree.</p>
-            <Link className="inline-flex items-center gap-3 font-bold bg-orange-400 hover:bg-orange-300 text-slate-950 px-6 py-4 rounded-xl" to="/check-quote">Check my quote <ChevronRight size={18}/></Link>
-            <p className="text-xs mt-3 text-slate-300">Sign in to analyse · 5 credits per check</p>
-            <p className="text-xs mt-1 text-slate-300">Eligible new accounts get 5 credits. Two more checks cost $4.99.</p>
+        <div className="max-w-lg mx-auto px-5 pt-10 pb-12 relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold text-white/80 uppercase tracking-wider mb-6 backdrop-blur-sm">
+            <Shield className="h-3 w-3" /> On the Driver's Side
           </div>
-          <QuotePreview />
+
+          <h1 className="font-heading text-4xl font-black leading-[1.1] mb-3 text-white">
+            Is your mechanic<br />quote <span className="text-[#f97316]">fair?</span>
+          </h1>
+          <p className="text-lg leading-relaxed mb-2 text-slate-300 max-w-sm">
+            ServCheck compares your quote to typical Australian prices. Get your result in seconds.
+          </p>
+          <p className="text-sm font-bold text-[#f97316] mb-6">✓ First check on us — <span className="text-emerald-400">free</span></p>
+
+          <button
+            onClick={() => navigate("/check-quote")}
+            className="flex items-center justify-center gap-2 bg-[#f97316] hover:bg-[#ea6c0a] text-white font-heading font-bold text-base px-8 py-4 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:shadow-xl hover:shadow-orange-500/30"
+          >
+            Check your quote now <ChevronRight className="h-5 w-5" />
+          </button>
         </div>
       </motion.section>
 
 
 
-      <div className="max-w-5xl mx-auto px-5 py-8 space-y-8">
+      <div className="max-w-lg mx-auto px-5 py-8 space-y-8">
 
+        <SavingsCounter />
 
         {/* ── QUICK ACCESS — logged in only ── */}
         {!isGuest && (
@@ -103,18 +114,23 @@ export default function CustomerHome() {
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
         >
           <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Tools</p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {TOOLS.map(({ icon: Icon, title, desc, to, accent, border }) => (
               <Link
                 key={to}
                 to={to}
-                className={`bg-white rounded-2xl p-3 sm:p-5 border-t-[3px] ${border} shadow-sm hover:shadow-md transition-all group`}
+                className={`bg-white rounded-2xl p-5 border-t-[3px] ${border} shadow-sm hover:shadow-md transition-all group`}
               >
                 <div className={`h-11 w-11 rounded-xl flex items-center justify-center mb-4 ${accent}`}>
                   <Icon className="h-5 w-5 text-white" />
                 </div>
                 <p className="font-heading font-bold text-base text-[#0B1120] mb-1">{title}</p>
                 <p className="text-sm text-slate-500 font-medium leading-snug">{desc}</p>
+                {to === "/check-quote" && (
+                  <button className="mt-4 flex items-center gap-1.5 bg-[#f97316] hover:bg-[#ea6c0a] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+                    Check a Quote <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </Link>
             ))}
           </div>
@@ -130,8 +146,8 @@ export default function CustomerHome() {
             <div className="absolute left-[11px] top-3 bottom-3 w-px border-l-2 border-dashed border-slate-200" />
             {[
               { n: "1", title: "Enter Your Quote", sub: "Type or scan your mechanic's invoice" },
-              { n: "2", title: "Estimate the range", sub: "AI estimates the likely cost for comparable work." },
-              { n: "3", title: "Get Your Verdict", sub: "Check parts, labour and GST against the estimate." },
+              { n: "2", title: "We Check the Market", sub: "Compared against real Australian pricing data" },
+              { n: "3", title: "Get Your Verdict", sub: "Fair, High, or Overpriced — instantly" },
             ].map((step, i) => (
               <div key={i} className="relative flex items-start gap-4 mb-5 last:mb-0">
                 <div className="flex-shrink-0 h-6 w-6 rounded-full bg-[#0B1120] flex items-center justify-center text-white text-xs font-extrabold z-10">
@@ -140,6 +156,33 @@ export default function CustomerHome() {
                 <div>
                   <p className="font-heading font-bold text-sm text-[#0B1120]">{step.title}</p>
                   <p className="text-sm text-slate-500 font-medium mt-0.5">{step.sub}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* ── BS METER PREVIEW ── */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
+        >
+          <h2 className="font-heading font-black text-xl text-[#0B1120] mb-1">Everything You Need</h2>
+          <p className="text-sm text-slate-500 font-medium mb-5">Tools built for Australian car owners</p>
+          <div className="mb-3">
+            <BullshitMeter score={8} reasoning="This example quote shows signs of parts markup above typical Australian rates — a common red flag." />
+          </div>
+          <div className="space-y-3">
+            {[
+              { icon: Camera, title: "Scan Receipt", desc: "Upload your invoice for instant OCR analysis" },
+              { icon: Search, title: "Quote Analyser", desc: "Get a fair price range for any repair" },
+            ].map(({ icon: Icon, title, desc }, i) => (
+              <div key={i} className="flex items-center gap-4 bg-white rounded-2xl px-5 py-5 shadow-sm">
+                <div className="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
+                  <Icon className="h-6 w-6 text-[#f97316]" />
+                </div>
+                <div>
+                  <p className="font-heading font-bold text-base text-[#0B1120]">{title}</p>
+                  <p className="text-sm text-slate-500 font-medium mt-0.5">{desc}</p>
                 </div>
               </div>
             ))}
@@ -177,7 +220,7 @@ export default function CustomerHome() {
 
             <div className="space-y-2.5">
               {[
-                { icon: Wrench, title: "Quote Checker", desc: "Compare an itemised quote with an AI estimate" },
+                { icon: Wrench, title: "Quote Checker", desc: "Instantly know if your quote is a fair price" },
                 { icon: Car, title: "Car Buyer Check", desc: "Estimated valuation and checklist before you buy any used car" },
                 { icon: BookOpen, title: "Digital Logbook", desc: "Track every service, scan receipts, build equity" },
                 { icon: MapPin, title: "Mechanic Directory", desc: "Find trusted workshops near you" },

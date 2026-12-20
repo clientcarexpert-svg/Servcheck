@@ -30,7 +30,7 @@ export const CREDIT_PACKS = [
 
 ];
 
-export const INVITE_BONUS = 5;
+export const INVITE_BONUS = 10;
 const INVITE_KEY = "servcheck_invited";
 
 // Read credits from localStorage cache (set by syncCreditsFromDB)
@@ -70,17 +70,16 @@ export async function syncCreditsFromDB() {
 }
 
 // Deduct via backend (source of truth) and update local cache
-export async function deductCredit(amount = CREDITS_PER_CHECK, { reportFailure = false } = {}) {
+export async function deductCredit(amount = CREDITS_PER_CHECK) {
   try {
     const res = await base44.functions.invoke("deductCredits", { amount });
     if (res.data?.success) {
-      try { localStorage.setItem(CREDITS_KEY, String(res.data.credits)); } catch { /* balance remains on server */ }
+      localStorage.setItem(CREDITS_KEY, String(res.data.credits));
       window.dispatchEvent(new Event("credits-updated"));
       return true;
     }
     return false;
-  } catch (error) {
-    if (reportFailure) throw error;
+  } catch {
     return false;
   }
 }
@@ -90,7 +89,7 @@ export async function refundCredit() {
   try {
     const res = await base44.functions.invoke("refundCheckCredits", {});
     if (res.data?.success) {
-      try { localStorage.setItem(CREDITS_KEY, String(res.data.credits)); } catch { /* balance remains on server */ }
+      localStorage.setItem(CREDITS_KEY, String(res.data.credits));
       window.dispatchEvent(new Event("credits-updated"));
       return true;
     }

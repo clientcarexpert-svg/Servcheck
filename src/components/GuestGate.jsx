@@ -38,7 +38,7 @@ export default function GuestGate({ onClose }) {
           Unlock Your Results
         </h2>
         <p className="text-sm text-slate-500 text-center mb-6 leading-relaxed">
-          Sign in to compare your quote. Each check costs five credits. Eligible new accounts get five credits.
+          Create a free account to see your full quote analysis — verdict, fair price range, counter-offer and more.
         </p>
 
         {/* Blurred preview of results */}

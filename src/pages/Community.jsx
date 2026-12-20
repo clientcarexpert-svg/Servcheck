@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import SEOHead from "../components/SEOHead";
 import { base44 } from "@/api/base44Client";
@@ -58,18 +57,31 @@ export default function Community() {
 
   const loadPosts = async () => {
     setLoading(true);
-    try {
-      const { data } = await base44.functions.invoke("listCommunityPrices", { state: selectedState });
-      setPosts(data.posts);
-    } catch { setPosts([]); toast.error("Could not load community reports."); }
-    finally { setLoading(false); }
+    const data = await base44.entities.CommunityPost.filter(
+      { state: selectedState, status: "approved" },
+      "-created_date",
+      100
+    );
+    setPosts(data);
+    setLoading(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await base44.functions.invoke("submitCommunityPost", form);
+      // Receipt goes to private storage — analysed server-side, never public
+      let receipt_file_uri = null;
+      if (receiptFile) {
+        const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: receiptFile });
+        receipt_file_uri = file_uri;
+      }
+
+      // Moderation + verification run securely on the server
+      const res = await base44.functions.invoke("submitCommunityPost", {
+        ...form,
+        receipt_file_uri,
+      });
 
       setForm({ ...emptyForm, state: selectedState });
       setReceiptFile(null);

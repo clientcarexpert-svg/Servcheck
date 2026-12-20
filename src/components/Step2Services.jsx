@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronDown, ChevronUp, X, Wrench, Disc, Circle, Cog, Zap, Activity, Wind, Cpu, ClipboardCheck, Lightbulb, BatteryCharging, Plug, Thermometer } from "lucide-react";
+import { Search, ChevronDown, ChevronUp, Camera, Upload, X, Wrench, Disc, Circle, Cog, Zap, Activity, Wind, Cpu, ClipboardCheck, Lightbulb, BatteryCharging, Plug, Thermometer, Gauge } from "lucide-react";
 
 const CATEGORY_META = {
   "Routine Servicing":             { icon: Wrench,          color: "text-blue-600",    bg: "bg-blue-50",    border: "border-blue-200",    bar: "bg-blue-500" },
@@ -26,7 +26,8 @@ const CATEGORY_META = {
 const DEFAULT_META = { icon: Wrench, color: "text-slate-600", bg: "bg-slate-50", border: "border-slate-200", bar: "bg-slate-400" };
 
 export default function Step2Services({
-  form, filteredServiceCategories, toggleService, update,
+  form, photos, setPhotos, cameraInputRef, fileInputRef,
+  handleFileAdd, filteredServiceCategories, toggleService, update,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [openCategories, setOpenCategories] = useState({});
@@ -59,6 +60,35 @@ export default function Step2Services({
       <div>
         <p className="text-2xl font-heading font-black text-[#1a237e] mb-1 leading-tight">Services Quoted</p>
         <p className="text-sm text-slate-500 font-medium">Tap everything the mechanic has quoted you for.</p>
+      </div>
+
+      {/* Photo upload strip */}
+      <div className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
+        <div className="flex-1">
+          <p className="text-xs font-bold text-orange-800">Attach a photo <span className="font-normal text-orange-500">(optional)</span></p>
+          <p className="text-[11px] text-orange-500">Damaged part or mechanic quote</p>
+        </div>
+        <div className="flex gap-2">
+          {photos.map((p, i) => (
+            <div key={i} className="relative h-10 w-10 rounded-lg overflow-hidden border border-orange-300 flex-shrink-0">
+              <img src={p.preview} alt="" className="h-full w-full object-cover" />
+              <button type="button" onClick={() => setPhotos(prev => prev.filter((_, idx) => idx !== i))}
+                className="absolute top-0 right-0 h-4 w-4 bg-black/70 rounded-bl flex items-center justify-center">
+                <X className="h-2.5 w-2.5 text-white" />
+              </button>
+            </div>
+          ))}
+          <button type="button" onClick={() => cameraInputRef.current?.click()}
+            className="h-10 w-10 rounded-xl bg-orange-500 flex items-center justify-center text-white hover:bg-orange-600 transition-colors flex-shrink-0 shadow-sm">
+            <Camera className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => fileInputRef.current?.click()}
+            className="h-10 w-10 rounded-xl bg-white border border-orange-200 flex items-center justify-center text-orange-500 hover:bg-orange-100 transition-colors flex-shrink-0">
+            <Upload className="h-4 w-4" />
+          </button>
+        </div>
+        <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileAdd} />
+        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileAdd} />
       </div>
 
       {/* Search bar */}

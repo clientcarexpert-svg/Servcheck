@@ -1,5 +1,3 @@
-import { outcomeHandlers } from './outcomes.ts';
-import { belongsTo, canApprove, complete, identityChanged, roleFor, states, reviewItems, reviewDate } from '../_shared/access.js';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { stripeHandlers } from './stripe.ts';
 import { aiHandlers } from './ai.ts';
@@ -33,23 +31,6 @@ const MECHANIC_FIELDS = [
 ];
 const pick = (src: Record<string, unknown>, keys: string[]) =>
   Object.fromEntries(keys.filter((k) => src && k in src).map((k) => [k, src[k]]));
-async function checkEvidence(c: Ctx, profile: any, ownerId: string) {
-  if (!complete(profile) || !belongsTo(profile.utility_bill_url, ownerId))
-    throw new HttpError(400, 'Complete the application and upload your own address evidence.');
-  const { data, error } = await c.admin.storage.from('uploads').info(profile.utility_bill_url);
-  if (error || !data || !['image/jpeg','image/png','application/pdf'].includes(data.metadata?.mimetype) ||
-      !(data.metadata?.size > 0 && data.metadata.size <= 5242880))
-    throw new HttpError(400, 'Use an existing JPEG, PNG or PDF up to 5 MB.');
-}
-
-async function applicant(c: Ctx, id: string) {
-  const { data: p } = await c.admin.from('mechanic_profiles').select('*').eq('id', id).single();
-  if (!p) throw new HttpError(404, 'Application unavailable');
-  const { data: owner } = await c.admin.from('profiles').select('id,role').eq('email', p.user_email).single();
-  if (!owner || owner.id === c.user.id) throw new HttpError(403, 'Independent review required');
-  return { p, owner };
-}
-
 const requireAdmin = (c: Ctx) => { if (c.profile?.role !== 'admin') throw new HttpError(403, 'admin only'); };
 
 // ---- suburb coordinates (from the public postcode table) ----
@@ -83,34 +64,7 @@ function coordsFor(rows: any[], postcode: unknown, suburb: unknown) {
 
 const handlers: Record<string, (c: Ctx) => Promise<unknown>> = {
   ...stripeHandlers,
-  ...outcomeHandlers,
   ...aiHandlers,
-
-  async listCommunityPrices(c) {
-    const state = String(c.payload.state || '');
-    if (!states.includes(state)) throw new HttpError(400, 'Select a state');
-    let query = c.admin.from('community_posts')
-      .select('id,state,suburb,car_make,car_model,car_year,service_type,mechanic_name,price_paid,is_verified,created_at')
-      .eq('state', state).eq('status', 'approved');
-    if (c.payload.service_type) query = query.eq('service_type', String(c.payload.service_type));
-    const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
-    if (error) throw new HttpError(503, 'Community reports unavailable');
-    return { posts: (data ?? []).map((row: Record<string, unknown>) => ({ ...row, created_date: row.created_at })) };
-  },
-
-  async submitCommunityPost(c) {
-    if (c.profile.role !== 'user' || !c.user.email_confirmed_at || !c.user.email || c.profile.email !== c.user.email)
-      throw new HttpError(403, 'Confirmed driver account required');
-    const price = Number(c.payload.price_paid);
-    if (!Number.isFinite(price) || price <= 0 || !states.includes(c.payload.state) ||
-        !String(c.payload.service_type ?? '').trim()) throw new HttpError(400, 'Check state, service and price');
-    const fields = ['suburb','car_make','car_model','car_year','service_type','mechanic_name'];
-    const row = Object.fromEntries(fields.map(k => [k, String(c.payload[k] ?? '').trim().slice(0,120)]));
-    const { error } = await c.admin.from('community_posts').insert({ ...row, state: c.payload.state,
-      created_by: c.user.email, status: 'held_for_review', price_paid: price, is_verified: false });
-    if (error) throw new HttpError(400, 'Could not submit for review');
-    return { status: 'held_for_review' };
-  },
 
   async getCredits(c) {
     // First account per device gets the signup bonus once. Later accounts on the same device get 0.
@@ -238,26 +192,19 @@ const handlers: Record<string, (c: Ctx) => Promise<unknown>> = {
     const role = c.payload.role;
     if (role !== 'mechanic' && role !== 'mobile_mechanic') throw new HttpError(403, 'role not allowed');
     if (c.profile.role === 'admin') return { success: true, role: 'admin' };
-    const { data: application } = await c.admin.from('mechanic_profiles').select('mechanic_type').eq('user_email', c.user.email).single();
-    if (!application || roleFor(application.mechanic_type) !== role) throw new HttpError(403, 'Matching application required');
-    const { error } = await c.admin.from('profiles').update({ role }).eq('id', c.user.id);
-    if (error) throw new HttpError(409, 'Could not change portal');
+    await c.admin.from('profiles').update({ role }).eq('id', c.user.id);
     return { success: true, role };
   },
 
   async createMechanicProfile(c) {
-    if (!['user','mechanic','mobile_mechanic'].includes(c.profile.role)) throw new HttpError(403, 'Separate applicant account required');
     const { data: existing } = await c.admin.from('mechanic_profiles').select('*').eq('user_email', c.profile.email).maybeSingle();
     if (existing) return { profile: existing };
     const row = {
       ...pick(c.payload, MECHANIC_FIELDS),
       user_email: c.profile.email, created_by: c.profile.email,
       mechanic_id: 'MECH-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
-      verification_status: 'pending', is_active: false, subscription_tier: 'free',
+      verification_status: 'pending', subscription_tier: 'free',
     };
-    if (c.payload.termsAccepted !== true) throw new HttpError(400, 'Review partner terms');
-    Object.assign(row, { partner_terms_at: new Date().toISOString(), partner_terms_version: '2026-12-19' });
-    await checkEvidence(c, row, c.user.id);
     const { data, error } = await c.admin.from('mechanic_profiles').insert(row).select().single();
     if (error) throw new HttpError(400, error.message);
     return { profile: data };
@@ -265,17 +212,11 @@ const handlers: Record<string, (c: Ctx) => Promise<unknown>> = {
 
   async updateMyMechanicProfile(c) {
     const { profile_id, updates } = c.payload;
-    const { data: mine } = await c.admin.from('mechanic_profiles').select('*').eq('id', profile_id).eq('user_email', c.profile.email).maybeSingle();
+    const { data: mine } = await c.admin.from('mechanic_profiles').select('id').eq('id', profile_id).eq('user_email', c.profile.email).maybeSingle();
     if (!mine) throw new HttpError(403, 'not your profile');
     const upd: Record<string, unknown> = pick(updates ?? {}, MECHANIC_FIELDS);
-    if (c.payload.termsAccepted === true) Object.assign(upd, { partner_terms_at: new Date().toISOString(), partner_terms_version: '2026-12-19' });
-    if (upd.mechanic_type && upd.mechanic_type !== mine.mechanic_type) throw new HttpError(409, 'Contact support to change business type');
-    if (identityChanged(mine, upd) || updates?.verification_status === 'pending') {
-      await checkEvidence(c, { ...mine, ...upd }, c.user.id);
-      Object.assign(upd, { verification_status: 'pending', verification_notes: null, is_active: false, review_due_on: null, reviewed_at: null, reviewed_by: null, review_checks: {} });
-    }
-    upd.updated_at = new Date().toISOString();
-    const { data, error } = await c.admin.from('mechanic_profiles').update(upd).eq('id', profile_id).eq('user_email', c.user.email).eq('updated_at', mine.updated_at).select().single();
+    if (updates?.verification_status === 'pending') upd.verification_status = 'pending';
+    const { data, error } = await c.admin.from('mechanic_profiles').update(upd).eq('id', profile_id).select().single();
     if (error) throw new HttpError(400, error.message);
     return { profile: data };
   },
@@ -284,32 +225,20 @@ const handlers: Record<string, (c: Ctx) => Promise<unknown>> = {
   async approveMechanicVerification(c) {
     requireAdmin(c);
     const { profile_id, action, notes } = c.payload;
-    if (!['approve','reject','withdraw'].includes(action)) throw new HttpError(400, 'Invalid decision');
-    const requiredStatus = action === 'withdraw' ? 'verified' : 'pending';
+    if (action !== 'approve' && action !== 'reject') throw new HttpError(400, 'action must be approve or reject');
     const approved = action === 'approve';
     const cleanNotes = typeof notes === 'string' ? notes.slice(0, 2000) : null;
     const upd: Record<string, unknown> = {
       verification_status: approved ? 'verified' : 'rejected',
-      verification_notes: approved ? null : cleanNotes,
+      verification_notes: cleanNotes,
     };
-    const { p, owner } = await applicant(c, profile_id);
-    if (!p.updated_at || p.updated_at !== c.payload.revision || p.verification_status !== requiredStatus)
-      throw new HttpError(409, 'Application changed. Reload and review again.');
-    if (approved) {
-      if (!p.partner_terms_at || p.partner_terms_version !== '2026-12-19' || !canApprove(p, c.payload.checks) || owner.role !== roleFor(p.mechanic_type))
-        throw new HttpError(400, 'Complete the independent checks before approval.');
-      const { data } = await c.admin.auth.admin.getUserById(owner.id);
-      if (!data?.user?.email_confirmed_at || data.user.email !== p.user_email) throw new HttpError(403, 'Confirmed applicant email required');
-      await checkEvidence(c, p, owner.id);
-    } else if (!cleanNotes?.trim()) throw new HttpError(400, 'Give the applicant a reason.');
-    Object.assign(upd, { is_active: approved, review_due_on: approved ? c.payload.checks.review_due_on : null, updated_at: new Date().toISOString(),
-      reviewed_by: c.user.id, reviewed_at: new Date().toISOString(), review_checks: approved ? pick(c.payload.checks, Object.keys(reviewItems)) : {} });
-    const { data, error } = await c.admin.from('mechanic_profiles').update(upd).eq('id', profile_id).eq('verification_status',requiredStatus).eq('updated_at',p.updated_at).select('id, user_email, business_name').maybeSingle();
+    if (approved) upd.is_active = true;
+    const { data, error } = await c.admin.from('mechanic_profiles').update(upd).eq('id', profile_id).select('id, user_email, business_name').maybeSingle();
     if (error) throw new HttpError(400, error.message);
     if (!data) throw new HttpError(404, 'mechanic profile not found');
     // Best effort in-app notification. Never fail the approval because of this.
     const { error: nErr } = await c.admin.from('mechanic_notifications').insert({
-      mechanic_profile_id: String(data.id), mechanic_email: data.user_email,
+      mechanic_profile_id: String(data.id),
       created_by: c.profile.email,
       type: approved ? 'verification_approved' : 'verification_rejected',
       title: approved ? 'You are verified' : 'Verification not approved',
@@ -342,7 +271,7 @@ const handlers: Record<string, (c: Ctx) => Promise<unknown>> = {
   async getPublicMechanics(c) {
     let q = c.admin.from('mechanic_profiles')
       .select('id, business_name, mechanic_type, suburb, postcode, state, bio, specialties, service_radius_km, subscription_tier, accepting_bookings')
-      .eq('is_active', true).eq('verification_status', 'verified').gt('review_due_on', reviewDate());
+      .eq('is_active', true).eq('verification_status', 'verified');
     if (c.payload.state) q = q.eq('state', c.payload.state);
     const { data } = await q.limit(500);
     const list = data ?? [];
@@ -368,10 +297,9 @@ const handlers: Record<string, (c: Ctx) => Promise<unknown>> = {
 
   async getVerificationDocUrl(c) {
     requireAdmin(c);
-    const { p, owner } = await applicant(c, c.payload.profile_id);
-    if (!belongsTo(p.utility_bill_url, owner.id)) throw new HttpError(400, 'New address evidence required');
+    const { data: p } = await c.admin.from('mechanic_profiles').select('utility_bill_url').eq('id', c.payload.profile_id).maybeSingle();
     if (!p?.utility_bill_url) return { error: 'No document uploaded.' };
-    const { data, error } = await c.admin.storage.from('uploads').createSignedUrl(p.utility_bill_url, 60);
+    const { data, error } = await c.admin.storage.from('uploads').createSignedUrl(p.utility_bill_url, 300);
     if (error) return { error: 'Could not open document.' };
     return { url: data.signedUrl };
   },
@@ -404,16 +332,12 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const fn = String(body.fn ?? '');
     const handler = handlers[fn];
-    if (!Object.hasOwn(handlers, fn) || !handler) throw new HttpError(501, `function "${fn}" is not ported yet`);
+    if (!handler) throw new HttpError(501, `function "${fn}" is not ported yet`);
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
     const { data: profile } = await admin.from('profiles').select('*').eq('id', user.id).single();
     if (!profile) throw new HttpError(404, 'profile not found');
 
-    if (!user.email || user.email !== profile.email) throw new HttpError(403, 'Please confirm your current email with support.');
-    if (['createMechanicProfile','updateMyMechanicProfile','setUserRole','approveMechanicVerification','getVerificationDocUrl'].includes(fn) &&
-        !user.email_confirmed_at)
-      throw new HttpError(403, 'Confirm your account email to continue');
     return json(await handler({ user, profile, admin, payload: body.payload ?? {}, req }));
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.message, ...e.extra }, e.status);

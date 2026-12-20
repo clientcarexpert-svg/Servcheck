@@ -7,13 +7,13 @@ import { Input } from "@/components/ui/input";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { getCredits, deductCredit } from "@/lib/credits";
+import { getCredits, deductCredit, CREDITS_PER_CHECK } from "@/lib/credits";
 import SubscriptionModal from "@/components/SubscriptionModal";
 import AIServicePrediction from "@/components/AIServicePrediction";
 import ReceiptScanner from "@/components/ReceiptScanner";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { BookOpen, Plus, Wrench, Bell, ChevronDown, ChevronUp, Trash2, X, Car, MessageCircle, CheckCircle2, Clock, XCircle, DollarSign, Send, ChevronRight } from "lucide-react";
+import { BookOpen, Plus, Wrench, Bell, ChevronDown, ChevronUp, Trash2, X, Car, User, MessageCircle, CheckCircle2, Clock, XCircle, DollarSign, Send, ChevronRight, CreditCard, Sparkles } from "lucide-react";
 import UploadToEarnModal from "../components/UploadToEarnModal";
 import EquityMeter from "../components/EquityMeter";
 import CarSetupModal from "../components/CarSetupModal";
@@ -229,7 +229,7 @@ Base your answer on Australian standards and the specific service type performed
     let monthsLeft = null;
     if (r.service_date && r.next_due_months) {
       const dueDate = new Date(new Date(r.service_date).getTime() + r.next_due_months * 30 * 24 * 60 * 60 * 1000);
-      monthsLeft = Math.round((dueDate.getTime() - Date.now()) / (30 * 24 * 60 * 60 * 1000));
+      monthsLeft = Math.round((dueDate - new Date()) / (30 * 24 * 60 * 60 * 1000));
     }
     const urgent = (kmLeft !== null && kmLeft < 5000) || (monthsLeft !== null && monthsLeft <= 1);
     const warning = (kmLeft !== null && kmLeft < 10000) || (monthsLeft !== null && monthsLeft <= 3);

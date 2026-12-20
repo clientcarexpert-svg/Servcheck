@@ -58,7 +58,7 @@ export default function TermsOfService() {
       {/* Body */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-        <P>These Terms of Service ("Terms") constitute a legally binding agreement between you and <Strong>ServCheck</Strong> ("ServCheck", "we", "us", and "our") and govern your access to and use of the ServCheck website and mobile applications (collectively, the "Service"). These Terms apply to vehicle owners and general users. Mechanics, workshops, and dealers are covered by our separate Partner Terms of Service. Our Privacy Policy applies to all users.</P>
+        <P>These Terms of Service ("Terms") constitute a legally binding agreement between you and <Strong>ServCheck Pty Ltd (ACN ___ ___ ___)</Strong> ("ServCheck", "we", "us", and "our") and govern your access to and use of the ServCheck website and mobile applications (collectively, the "Service"). These Terms apply to vehicle owners and general users. Mechanics, workshops, and dealers are covered by our separate Partner Terms of Service. Our Privacy Policy applies to all users.</P>
         <P>Please read these Terms carefully before using the Service. By creating an account or using the Service in any way, you confirm that you have read, understood, and agreed to these Terms.</P>
 
         <H2>1. Eligibility</H2>
@@ -75,17 +75,23 @@ export default function TermsOfService() {
         <P>All outputs are general information only. They are not professional, mechanical, financial, or legal advice and must not be your sole basis for accepting or rejecting a quote, buying or selling a vehicle, or making any safety decision. You should always seek independent professional advice before making significant decisions.</P>
 
         <H2>4. Car Symptom Guide</H2>
-        <P>The checker organises your observations into a note you can copy. An optional AI report matches your description to possible causes and questions for a qualified mechanic. It may omit the actual cause or suggest unrelated possibilities. Only a professional inspection can confirm a fault.</P>
-        <P>ServCheck provides general information. It does not inspect vehicles, assess roadworthiness or authorise repairs. Nothing in these terms limits rights that cannot be excluded under Australian Consumer Law.</P>
+        <P>The Car Symptom Guide allows you to select or describe symptoms and receive a report that may include possible causes, a priority and urgency indicator, an indicative repair cost range, and suggested questions to ask a mechanic. Because this feature relates to vehicle safety, the following terms apply in addition to the general terms above.</P>
+        <UL>
+          <LI><Strong>It is not a diagnosis.</Strong> The Car Symptom Guide does not physically inspect your vehicle and cannot diagnose it. It is not a substitute for inspection by a qualified mechanic.</LI>
+          <LI><Strong>The urgency indicator is not a safety determination.</Strong> Any urgency level shown is an estimate to help you prioritise. It is not a professional assessment of roadworthiness. You must not rely on the Car Symptom Guide to decide whether your vehicle is safe to drive. If you have any doubt about your vehicle's safety, do not drive it and arrange an inspection by a qualified mechanic immediately.</LI>
+          <LI><Strong>Cost ranges are indicative only.</Strong> Any repair cost figure is a general estimate and not a formal quote. The actual cost may differ substantially once a mechanic physically inspects the vehicle.</LI>
+          <LI><Strong>Always seek a professional inspection.</Strong> You agree to treat any report as a prompt to seek professional inspection, not as a reason to defer or avoid one.</LI>
+          <LI><Strong>Safety-critical symptoms.</Strong> If your concern involves brakes, steering, tyres, suspension, wheels, warning lights, smoke, fluid leaks, or any loss of vehicle control, treat the matter as urgent regardless of what the guide indicates and seek immediate professional inspection.</LI>
+          <LI><Strong>Assumption of risk.</Strong> By using the Car Symptom Guide, you acknowledge that it provides general information only, that you will not rely on it for any safety or roadworthiness decision, and that you will have your vehicle professionally inspected before acting on any report. To the maximum extent permitted by law, you use the Car Symptom Guide at your own risk.</LI>
+        </UL>
 
         <H2>5. Your Account</H2>
         <P>You are responsible for keeping your account credentials secure and for all activity that occurs under your account. You must not share your account with anyone else or create more than one account per person. We may suspend or permanently close accounts that breach these Terms, are involved in fraudulent activity, or are used for any unlawful purpose.</P>
 
-        <P>Paid placements may appear before other listings. A paid plan does not establish competence. Verification records a review of supplied details at a point in time. Confirm the repairer’s current authority and the scope of work before booking.</P>
         <H2>6. Credits, Subscriptions, and Payments</H2>
         <P>Certain features of the Service require credits or an active subscription. The following terms apply.</P>
         <UL>
-          <LI>An eligible first account on a device can receive five introductory credits. A standard quote check uses five credits. Additional credits are available for purchase at the prices shown at the time of purchase, in Australian dollars and inclusive of GST where applicable.</LI>
+          <LI>New accounts receive a number of introductory free credits. Additional credits are available for purchase at the prices shown at the time of purchase, in Australian dollars and inclusive of GST where applicable.</LI>
           <LI>All purchases are processed securely by Stripe. We do not store your payment card details.</LI>
           <LI>If a check fails to complete due to a fault in the Service, the credits consumed will be refunded to your account balance.</LI>
           <LI>Credits have no cash value, are non-transferable, and are not refundable for change of mind. Nothing in this clause limits any right or remedy you may have under the Australian Consumer Law.</LI>
@@ -94,7 +100,7 @@ export default function TermsOfService() {
         </UL>
 
         <H2>7. Upload to Earn</H2>
-        <P>You may earn credits by uploading eligible mechanic receipts through the logbook feature. The following terms apply to this feature.</P>
+        <P>You may earn credits by uploading verified mechanic receipts through the logbook feature. The following terms apply to this feature.</P>
         <UL>
           <LI>A successful upload awards 2 credits. You may upload a maximum of two receipts per calendar month, for a maximum of 4 credits per month.</LI>
           <LI>Credits are awarded only after successful extraction of valid automotive service data from the uploaded receipt.</LI>
@@ -173,7 +179,10 @@ export default function TermsOfService() {
 
         {/* Footer block */}
         <div className="mt-10 pt-6 border-t border-border rounded-xl bg-muted/40 px-4 py-4 space-y-1 text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground text-xs uppercase tracking-widest mb-2">ServCheck</p>
+          <p className="font-semibold text-foreground text-xs uppercase tracking-widest mb-2">ServCheck Pty Ltd</p>
+          <p>ACN: ___ ___ ___</p>
+          <p>ABN: ___ ___ ___ ___</p>
+          <p>Registered address: ____________________</p>
           <p>Contact: <a href="mailto:allenquiries@servcheck.com.au" className="text-accent underline underline-offset-2">allenquiries@servcheck.com.au</a></p>
         </div>
 

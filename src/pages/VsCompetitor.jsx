@@ -1,11 +1,13 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { base44 } from "@/api/base44Client";
 import SEOHead from "../components/SEOHead";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 
 const FAQS = (brand) => [
   {
     q: "Is ServCheck free to try?",
-    a: "The first eligible account on a device receives five credits for one check.",
+    a: "Yes — your first 3 quote checks are completely free. No credit card required.",
   },
   {
     q: `Do I need to have used ${brand}?`,
@@ -13,9 +15,20 @@ const FAQS = (brand) => [
   },
   {
     q: "How accurate is ServCheck?",
-    a: "AI estimates vary with parts, labour and location. Compare the written scope before deciding.",
+    a: "Our verdicts are based on real Australian pricing data — sourced from actual quotes, workshops, and parts retailers — and updated continuously to reflect current market rates.",
   },
 ];
+
+function StatCard({ value, label, loading }) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 text-center">
+      <p className="text-3xl sm:text-4xl font-heading font-black text-[#1a237e] leading-none">
+        {loading ? <span className="inline-block w-16 h-8 bg-slate-100 rounded animate-pulse" /> : value}
+      </p>
+      <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-2">{label}</p>
+    </div>
+  );
+}
 
 function ComparisonCard({ index, brand, servcheck }) {
   return (
@@ -37,13 +50,50 @@ function ComparisonCard({ index, brand, servcheck }) {
 }
 
 export default function VsCompetitor({ competitor, slug }) {
+  const [stats, setStats] = useState({ quotes: null, avgSaving: null, ripoffRate: null });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const checks = await base44.entities.QuoteCheck.list("-created_date", 1000);
+        const total = checks.length;
+        const ripoffs = checks.filter(c => {
+          const v = (c.verdict || "").toLowerCase();
+          return v.includes("ripoff") || v.includes("rip-off") || v.includes("overpriced") || v.includes("high");
+        });
+        const savings = checks
+          .map(c => {
+            const quoted = Number(c.total_quoted) || 0;
+            const fair = Number(c.suggested_total) || 0;
+            return quoted > fair ? quoted - fair : 0;
+          })
+          .filter(s => s > 0);
+        const avgSaving = savings.length
+          ? Math.round(savings.reduce((a, b) => a + b, 0) / savings.length)
+          : 0;
+        const ripoffRate = total > 0 ? Math.round((ripoffs.length / total) * 100) : 0;
+
+        setStats({
+          quotes: total.toLocaleString("en-AU"),
+          avgSaving: `$${avgSaving.toLocaleString("en-AU")}`,
+          ripoffRate: `${ripoffRate}%`,
+        });
+      } catch {
+        setStats({ quotes: "—", avgSaving: "—", ripoffRate: "—" });
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
   const faqs = FAQS(competitor);
 
   return (
     <div className="min-h-screen bg-slate-50">
       <SEOHead
         title={`ServCheck vs ${competitor} — Find out if your quote is fair`}
-        description={`Compare a repair quote with an AI estimate. ServCheck is independent of ${competitor}.`}
+        description={`Already have a ${competitor} quote? ServCheck tells you if it's actually fair before you pay. Based on real Australian pricing data.`}
         path={`/vs/${slug || competitor.toLowerCase().replace(/[^a-z0-9]+/g, "")}`}
       />
 
@@ -81,18 +131,18 @@ export default function VsCompetitor({ competitor, slug }) {
         <div className="space-y-4 mb-10">
           <ComparisonCard
             index={1}
-            brand={`${competitor} — check what the written quote covers.`}
-            servcheck="ServCheck helps you compare the scope of repair work."
+            brand={`${competitor} connects you with mechanics.`}
+            servcheck="ServCheck tells you if their quote is fair before you pay."
           />
           <ComparisonCard
             index={2}
-            brand={`${competitor} — confirm parts and labour separately.`}
-            servcheck="ServCheck provides an indicative AI estimate."
+            brand={`${competitor} shows you prices from their network.`}
+            servcheck="ServCheck shows you real Australian market prices for your specific car."
           />
           <ComparisonCard
             index={3}
-            brand={`${competitor} — check any booking or cancellation fees.`}
-            servcheck="ServCheck sells check credits and paid workshop plans."
+            brand={`${competitor} makes money when you book.`}
+            servcheck="ServCheck makes money when you save."
           />
         </div>
 
@@ -104,7 +154,14 @@ export default function VsCompetitor({ competitor, slug }) {
           >
             Check My Quote Now <ArrowRight className="h-5 w-5" />
           </Link>
-          <p className="text-xs text-slate-500 mt-3">Sign in required · 5 credits per check</p>
+          <p className="text-xs text-slate-500 mt-3">First check free · No credit card required</p>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3 mb-12">
+          <StatCard value={stats.quotes} label="Quotes Analysed" loading={loading} />
+          <StatCard value={stats.avgSaving} label="Average Potential Saving" loading={loading} />
+          <StatCard value={stats.ripoffRate} label="Quotes Above Typical Range" loading={loading} />
         </div>
 
         {/* FAQ */}

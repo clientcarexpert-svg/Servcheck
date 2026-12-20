@@ -1,20 +1,64 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Search, Loader2 } from "lucide-react";
 import { SUBURBS_BY_STATE as FALLBACK } from "@/lib/suburbs";
+import { base44 } from "@/api/base44Client";
+
+// Module-level cache — fetched once per session
+let _allSuburbs = null;
+let _fetchPromise = null;
+
+function loadSuburbs() {
+  if (_allSuburbs) return Promise.resolve(_allSuburbs);
+  if (_fetchPromise) return _fetchPromise;
+
+  // Try sessionStorage first
+  try {
+    const cached = sessionStorage.getItem("au_suburbs_v2");
+    if (cached) {
+      _allSuburbs = JSON.parse(cached);
+      return Promise.resolve(_allSuburbs);
+    }
+  } catch (_) {}
+
+  _fetchPromise = base44.functions.invoke("getAustralianSuburbs", {})
+    .then(res => {
+      const data = res.data;
+      if (data && data.NSW) {
+        _allSuburbs = data;
+        try { sessionStorage.setItem("au_suburbs_v2", JSON.stringify(data)); } catch (_) {}
+        return data;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => { _fetchPromise = null; });
+
+  return _fetchPromise;
+}
 
 export default function SuburbSearch({ state, value, onChange }) {
   const [query, setQuery] = useState(value || "");
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
-  const loading = false;
+  const [allSuburbs, setAllSuburbs] = useState(_allSuburbs);
+  const [loading, setLoading] = useState(!_allSuburbs);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
+  useEffect(() => {
+    if (_allSuburbs) return;
+    setLoading(true);
+    loadSuburbs().then(data => {
+      if (data) setAllSuburbs(data);
+      setLoading(false);
+    });
+  }, []);
+
   useEffect(() => { setQuery(value || ""); }, [value]);
 
   const suburbs = state
-    ? FALLBACK[state] || []
+    ? (allSuburbs ? allSuburbs[state] : FALLBACK[state]) || []
     : [];
 
   const filtered = query.length < 1

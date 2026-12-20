@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Zap, MapPin, Clock, Wrench, Car, Star, CheckCircle2, TrendingDown, TrendingUp, X } from "lucide-react";
+import { Zap, MapPin, Clock, Wrench, Car, Star, CheckCircle2, TrendingDown, TrendingUp, X, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+import ClaimedLeadThread from "./ClaimedLeadThread";
 import ClaimedLeadsList from "./ClaimedLeadsList";
 import { fireNewLeadNotification, requestNotificationPermissionSilently } from "@/lib/notifications";
 
@@ -21,7 +22,7 @@ const VERDICT_STYLE = {
 function Countdown({ availableUntil }) {
   const [remaining, setRemaining] = useState(0);
   useEffect(() => {
-    const tick = () => setRemaining(Math.max(0, new Date(availableUntil).getTime() - Date.now()));
+    const tick = () => setRemaining(Math.max(0, new Date(availableUntil) - Date.now()));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
@@ -47,7 +48,7 @@ function Countdown({ availableUntil }) {
 function FeaturedWindow({ exclusiveUntil }) {
   const [remaining, setRemaining] = useState(0);
   useEffect(() => {
-    const tick = () => setRemaining(Math.max(0, new Date(exclusiveUntil).getTime() - Date.now()));
+    const tick = () => setRemaining(Math.max(0, new Date(exclusiveUntil) - Date.now()));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
@@ -70,6 +71,19 @@ export default function LiveLeadsFeed({ profile: initialProfile, isVerified = tr
   const [claiming, setClaiming] = useState(null);
   const [claimedLeads, setClaimedLeads] = useState({});
   const [now, setNow] = useState(new Date());
+  const [competitorCount, setCompetitorCount] = useState(0);
+
+  // Real count of other verified mechanics in this state who can see the same leads
+  useEffect(() => {
+    if (!initialProfile?.state) return;
+    base44.functions.invoke("getPublicMechanics", { state: initialProfile.state })
+      .then(res => {
+        const list = res.data?.mechanics || res.mechanics || [];
+        setCompetitorCount(Math.max(0, list.length - 1));
+      })
+      .catch(() => {});
+  }, [initialProfile?.state]);
+
   // Tick every second to re-evaluate exclusive windows
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -488,7 +502,11 @@ export default function LiveLeadsFeed({ profile: initialProfile, isVerified = tr
                   </div>
                   <p className="text-xs text-muted-foreground flex items-center gap-1"><Wrench className="h-3 w-3" /> {lead.service_type}</p>
                   <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><MapPin className="h-3 w-3" /> {lead.suburb ? `${lead.suburb}, ` : ""}{lead.state}</p>
-                  {lead.target_mechanic_id && <p className="text-xs font-semibold text-teal-700">Sent directly to you</p>}
+                  {competitorCount > 0 && (
+                    <p className="text-[11px] text-red-600 font-semibold flex items-center gap-1 mt-1">
+                      <Eye className="h-3 w-3" /> {competitorCount} other mechanic{competitorCount !== 1 ? "s" : ""} in {lead.state} can see this lead
+                    </p>
+                  )}
                   {inExclusiveWindow && isFeatured && (
                     <div className="mt-1"><FeaturedWindow exclusiveUntil={lead.featured_exclusive_until} /></div>
                   )}
