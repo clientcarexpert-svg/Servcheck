@@ -13,6 +13,13 @@ export const SYMPTOM_QUESTIONS = {
     },
     // Branch A: Silent / Click → likely battery or starter
     {
+      id: "click_pattern",
+      label: "What did the clicking sound like?",
+      type: "radio",
+      options: ["One solid click","Rapid repeated clicks","A few spaced clicks","Not sure"],
+      showIf: a => a.what_happens === "Just a click (one or repeated)",
+    },
+    {
       id: "battery_signs",
       label: "Before this happened, did you notice any of these signs?",
       type: "checkbox",
@@ -122,6 +129,12 @@ export const SYMPTOM_QUESTIONS = {
     },
     // Shared
     {
+      id: "dashboard_message",
+      label: "What did the dashboard message say, if you remember?",
+      type: "text",
+      showIf: a => !!a.which_lights?.length,
+    },
+    {
       id: "when_lights",
       label: "When do the lights appear?",
       type: "radio",
@@ -199,6 +212,20 @@ export const SYMPTOM_QUESTIONS = {
       showIf: a => a.noise_type === "Whining / humming",
     },
     // Shared
+    {
+      id: "rattle_when",
+      label: "When did you hear the rattle?",
+      type: "radio",
+      options: ["Over bumps","On startup only","At a standstill","When accelerating","At a particular road speed","Not sure"],
+      showIf: a => a.noise_type === "Rattling",
+    },
+    {
+      id: "noise_changes_with",
+      label: "What did the sound change with?",
+      type: "radio",
+      options: ["Road speed","Turning","Braking","Road surface","No clear pattern"],
+      showIf: a => !!a.noise_type,
+    },
     {
       id: "noise_duration",
       label: "How long has this noise been happening?",
@@ -417,6 +444,13 @@ export const SYMPTOM_QUESTIONS = {
       showIf: a => ["A visible fluid leak", "Both smell and leak"].includes(a.primary_issue),
     },
     {
+      id: "leak_timing",
+      label: "When did the patch appear?",
+      type: "radio",
+      options: ["After using air conditioning","After parking overnight","After rain","No clear pattern"],
+      showIf: a => !!a.fluid_colour,
+    },
+    {
       id: "leak_location",
       label: "Where does the leak appear under the car?",
       type: "radio",
@@ -504,11 +538,17 @@ export function branch(id, raw, fuel) {
   const answers = {};
   const questions = [];
   for (const q of SYMPTOM_QUESTIONS[id] || []) {
-    if (fuel === "Electric" && ["fuel_level","smell_fuel","recent_fuel","fuel_economy","smoke","oil_consumption","knocking_engine_speed"].includes(q.id)) continue;
+    if (fuel === "Electric" && ["fuel_level","smell_fuel","recent_fuel","fuel_economy","smoke","oil_consumption","knocking_engine_speed","warm_up","misfire_rpm","alternator_signs","idle_vibrate_detail"].includes(q.id)) continue;
     if (q.showIf && !q.showIf(answers)) continue;
-    const field = fuel === "Electric" && q.id === "what_happens"
+    let field = fuel === "Electric" && q.id === "what_happens"
       ? {...q, label:"What happened when you tried to switch on?", options:["Display stayed dark","Display on but no Ready indicator","Ready indicator appeared intermittently","Charging or battery warning","Not sure"]}
       : q;
+    if (fuel === "Electric") {
+      if (q.id === "which_lights") field = {...q,options:["Electric drive warning","Charging warning","Battery","Brake / ABS","Tyre pressure (TPMS)","Airbag / SRS","Not sure"]};
+      if (q.id === "warning_lights_shown") field = {...q,options:["Electric drive warning","Battery light","No lights on","Not sure"]};
+      if (q.id === "battery_age") field = {...q,label:"How old is the low-voltage auxiliary battery?"};
+    }
+    if (!questions.length && field.options && !field.options.includes("Not sure")) field = {...field,options:[...field.options,"Not sure"]};
     questions.push(field);
     const v = raw?.[q.id];
     if (field.type === "text" && typeof v === "string" && v.trim()) answers[q.id] = v.trim();
@@ -519,4 +559,20 @@ export function branch(id, raw, fuel) {
     }
   }
   return {questions, answers};
+}
+
+const exclusive = ["None of these","No lights on","Not sure","All the time","Through the whole drive"];
+export function toggleChoice(values, choice) {
+  if (values.includes(choice)) return values.filter(v => v !== choice);
+  if (exclusive.includes(choice)) return [choice];
+  return [...values.filter(v => !exclusive.includes(v)), choice];
+}
+
+export function canContinue({questions, answers}) {
+  const first = answers[questions[0].id];
+  if (!first) return false;
+  if ([first].flat().includes("Not sure")) {
+    return !!(answers.notes || answers.dashboard_message);
+  }
+  return true;
 }
