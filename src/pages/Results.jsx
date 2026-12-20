@@ -99,7 +99,7 @@ export default function Results() {
 
   if (loading) {
     return (
-      <div className="w-full py-8 sm:py-12">
+      <div className="w-full max-w-3xl mx-auto px-3.5 sm:px-7 pt-4 sm:pt-7 pb-12 [overflow-wrap:anywhere] tabular-nums">
         <SEOHead
           title="Your Quote Analysis | ServCheck"
           description="Your mechanic quote analysis results."
@@ -133,7 +133,7 @@ export default function Results() {
     : (data.verdict === 'high' || data.verdict === 'ripoff');
 
   return (
-    <div className="w-full py-8 sm:py-12">
+    <div className="w-full max-w-3xl mx-auto px-3.5 sm:px-7 pt-4 sm:pt-7 pb-12 [overflow-wrap:anywhere] tabular-nums">
       <SEOHead
         title="Your Quote Analysis | ServCheck"
         description="Your mechanic quote analysis results."
@@ -144,13 +144,13 @@ export default function Results() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between mb-8"
+        className="flex items-center justify-between mb-4 sm:mb-5"
       >
-        <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" />
           New check
         </Link>
-        <Button variant="outline" size="sm" onClick={handleShare} className="gap-1.5">
+        <Button variant="outline" size="sm" onClick={handleShare} className="gap-1.5 rounded-xl px-4 h-10 border-slate-200 shadow-sm">
           <Share2 className="h-3.5 w-3.5" />
           Share
         </Button>
@@ -160,16 +160,16 @@ export default function Results() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="rounded-2xl bg-gradient-to-br from-[#1a237e] to-[#1565c0] p-4 mb-6 flex items-center gap-3"
+        className="rounded-2xl bg-gradient-to-br from-[#101e46] via-[#173774] to-[#1659a8] shadow-sm p-4 sm:p-5 mb-4 sm:mb-5 flex items-center gap-3"
       >
-        <div className="h-11 w-11 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+        <div className="h-11 w-11 rounded-xl bg-white/10 ring-1 ring-inset ring-white/20 flex items-center justify-center flex-shrink-0">
           <Car className="h-5 w-5 text-white" />
         </div>
         <div className="min-w-0">
-          <p className="font-heading font-bold text-white leading-tight">
+          <p className="font-heading font-bold sm:text-lg text-white leading-tight">
             {data.car_year} {data.car_make} {data.car_model}
           </p>
-          <p className="text-blue-200 text-xs mt-0.5 truncate">
+          <p className="text-blue-100 text-xs sm:text-sm mt-1 leading-relaxed">
             {data.service_type} · {data.suburb ? `${data.suburb}, ` : ""}{data.state}
             {data.odometer ? ` · ${data.odometer.toLocaleString()} km` : ""}
           </p>
@@ -177,7 +177,7 @@ export default function Results() {
       </motion.div>
 
       {/* Results */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-5 [&>.rounded-2xl]:shadow-[0_3px_14px_rgba(15,23,42,0.045)] [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-10 [&_button]:py-2 [&_button]:leading-snug [&_button_svg]:shrink-0 [&_.text-muted-foreground]:text-slate-600 [&_.text-slate-400]:text-slate-600 [&_.text-xs]:leading-relaxed">
         <VerdictCard data={data} />
 
         <BullshitMeter score={consistentMeterScore(data)} reasoning={data.bs_meter_reasoning} />
@@ -295,9 +295,9 @@ export default function Results() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="rounded-2xl border border-border bg-card p-6"
+            className="rounded-2xl border border-border bg-card p-5 sm:p-6"
           >
-            <p className="text-sm leading-relaxed text-foreground">{data.summary}</p>
+            <p className="text-[15px] leading-7 text-slate-800">{data.summary}</p>
           </motion.div>
         )}
 

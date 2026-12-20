@@ -143,21 +143,21 @@ export default function VerdictCard({ data }) {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className={`rounded-2xl border-2 ${config.border} ${config.bg} p-6 sm:p-8`}
+      className={`rounded-2xl border ${config.border} ${config.bg} p-4 sm:p-6`}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         <div
-          className={`h-14 w-14 rounded-2xl ${config.badgeBg} flex items-center justify-center flex-shrink-0`}
+          className={`h-11 w-11 sm:h-14 sm:w-14 rounded-xl shadow-sm ${config.badgeBg} flex items-center justify-center flex-shrink-0`}
         >
-          <Icon className="h-7 w-7 text-white" />
+          <Icon className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
         </div>
         <div className="flex-1 min-w-0">
           <h2
-            className={`font-heading text-2xl sm:text-3xl font-bold ${config.textColor}`}
+            className={`font-heading text-[22px] leading-tight sm:text-3xl tracking-tight font-bold ${config.textColor}`}
           >
             {config.label}
           </h2>
-          <p className={`text-sm mt-1 ${config.textColor} opacity-80`}>
+          <p className={`text-sm mt-1 leading-snug ${config.textColor}`}>
             {config.sublabel}
           </p>
           {pctLabel && (
@@ -168,36 +168,36 @@ export default function VerdictCard({ data }) {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        <div className="bg-white/60 rounded-xl p-4 text-center">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+      <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-3">
+        <div className="bg-white/90 ring-1 ring-inset ring-slate-900/5 rounded-xl px-1 py-3 sm:p-4 text-center shadow-sm">
+          <p className="text-[10px] sm:text-xs text-slate-600 uppercase tracking-wider font-semibold">
             Low
           </p>
-          <p className="font-heading text-xl font-bold mt-1">
+          <p className="font-heading text-[clamp(0.875rem,4.2vw,1.375rem)] leading-tight tracking-tight font-bold mt-1 text-slate-950">
             ${data.price_low?.toLocaleString()}
           </p>
         </div>
-        <div className="bg-white/60 rounded-xl p-4 text-center">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+        <div className="bg-white/90 ring-1 ring-inset ring-slate-900/5 rounded-xl px-1 py-3 sm:p-4 text-center shadow-sm">
+          <p className="text-[10px] sm:text-xs text-slate-600 uppercase tracking-wider font-semibold">
             Average
           </p>
-          <p className="font-heading text-xl font-bold mt-1">
+          <p className="font-heading text-[clamp(0.875rem,4.2vw,1.375rem)] leading-tight tracking-tight font-bold mt-1 text-slate-950">
             ${data.price_average?.toLocaleString()}
           </p>
         </div>
-        <div className="bg-white/60 rounded-xl p-4 text-center">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+        <div className="bg-white/90 ring-1 ring-inset ring-slate-900/5 rounded-xl px-1 py-3 sm:p-4 text-center shadow-sm">
+          <p className="text-[10px] sm:text-xs text-slate-600 uppercase tracking-wider font-semibold">
             High
           </p>
-          <p className="font-heading text-xl font-bold mt-1">
+          <p className="font-heading text-[clamp(0.875rem,4.2vw,1.375rem)] leading-tight tracking-tight font-bold mt-1 text-slate-950">
             ${data.price_high?.toLocaleString()}
           </p>
         </div>
       </div>
 
       {overcharge > 0 && (
-        <div className="mt-4 bg-white/60 rounded-xl p-4 text-center">
-          <p className={`font-heading text-lg font-bold ${config.textColor}`}>
+        <div className="mt-4 bg-white/90 ring-1 ring-inset ring-slate-900/5 rounded-xl px-1 py-3 sm:p-4 text-center shadow-sm">
+          <p className={`font-heading text-sm sm:text-base font-bold ${config.textColor}`}>
             Your quote is ${overcharge.toLocaleString()} above the estimated average
           </p>
         </div>
@@ -240,7 +240,7 @@ export default function VerdictCard({ data }) {
             }}
           />
         </div>
-        <div className="flex justify-between mt-1.5">
+        <div className="flex justify-between mt-2 gap-2 items-baseline">
           <span className="text-xs text-muted-foreground">Low</span>
           <span className="text-xs font-semibold">
             Your quote: ${data.quoted_price?.toLocaleString()}
@@ -250,14 +250,14 @@ export default function VerdictCard({ data }) {
       </div>
 
       {/* Data source note */}
-      <p className="mt-4 text-[11px] text-slate-400 text-center italic">
+      <p className="mt-4 text-xs text-slate-600 text-center leading-relaxed">
         Estimated typical price range for this work in Australia. It is not live pricing and is not based on quotes from any specific workshop.
       </p>
 
       {/* ACCC Compliance Disclaimer */}
       <div className="mt-3 flex items-start gap-2 rounded-xl bg-white/70 border border-slate-200 px-4 py-3">
         <Info className="h-3.5 w-3.5 text-slate-400 mt-0.5 flex-shrink-0" />
-        <p className="text-[11px] text-slate-500 leading-relaxed">
+        <p className="text-xs text-slate-600 leading-relaxed">
           <strong className="text-slate-600">Estimate only.</strong> This result is an estimate of typical Australian prices. It is not a definitive mechanical assessment and is not a judgement about any workshop. Prices vary based on your vehicle's specific condition, parts availability, and location. Always obtain a written quote from a licensed mechanic before authorising any work.
         </p>
       </div>
